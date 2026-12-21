@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>madaspaker-in-the-house</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--mut:#6b7280;--bd:#d9dce1;--card:#fff;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--orange:#ea8a00;--purple:#a855f7}
+@media (prefers-color-scheme:dark){:root{--bg:#121316;--fg:#e8e8ea;--mut:#9aa0aa;--bd:#2f3340;--card:#1a1c21;--acc:#6ea0ff;--ok:#4ade80;--bad:#f87171;--orange:#fb9a3c;--purple:#c084fc}}
+@media print{:root{--bg:#fff;--fg:#000;--mut:#444;--bd:#bbb;--card:#fff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:780px;margin:0 auto;padding:12px 14px 4px;text-align:center}
+h1{font-size:1.25rem;margin:0 0 2px}
+.sub{color:var(--mut);font-size:.8rem}
+main{max-width:780px;margin:0 auto;padding:6px 14px 60px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tb{border:1px solid var(--bd);background:var(--card);border-radius:8px;padding:5px 12px}
+.tb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tb:disabled{opacity:.45;cursor:default}
+.tb:active:not(:disabled){filter:brightness(.9)}
+.meta{color:var(--mut);font-size:.8rem;margin-bottom:6px}
+.fq-muted{color:var(--mut);font-size:.85rem}
+.fq-center{text-align:center}
+.fq-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.fq-rl{min-width:90px;color:var(--mut);font-size:.85rem}
+.fq-h{margin:12px 0 2px;color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;text-align:center}
+.fq-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mut);font-size:.85rem;height:1.6em;margin:6px 0}
+.fq-hl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fq-timer{flex:none;min-width:12ch;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fq-strip{display:flex;gap:1px;align-items:flex-end;height:10px;margin:4px 0}
+.fq-strip div{flex:1;border-radius:1px;background:var(--bd);height:6px}
+.fq-qbox{margin:10px 0}
+.fq-qbox p,.fq-sol p,.fq-btn p{margin:.4em 0}
+.fq-btn{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;margin:5px 0;padding:10px 12px;min-height:44px;border:1px solid var(--bd);border-radius:8px;background:transparent;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:none;user-select:none}
+.fq-btn strong{flex:none}
+.fq-btn>span{flex:1;min-width:0}
+.fq-btn:disabled{opacity:1;cursor:default}
+.fq-btn.pick{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.fq-btn.ok{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.fq-btn.bad{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.fq-res{margin:8px 0;font-weight:600}.fq-res.good{color:var(--ok)}.fq-res.nope{color:var(--bad)}
+.fq-sol{margin-top:6px;border-top:1px dashed var(--bd);padding-top:6px}
+.fq-sol summary,details>summary{cursor:pointer}
+.fq-sol summary{color:var(--acc)}
+.fq-nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;margin:4px 0}
+.fq-nav button{width:100%;min-width:0;margin:0;padding:6px 0;min-height:38px;text-align:center;font-variant-numeric:tabular-nums;border:1px solid var(--bd);border-radius:6px;background:transparent}
+.fq-nav button.todo{border-style:dashed;color:var(--mut)}
+.fq-nav button.skip{border:1px dashed var(--orange);color:var(--orange)}
+.fq-nav button.pick{background:var(--acc);border-color:var(--acc);color:#fff}
+.fq-nav button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.fq-nav button.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.fq-nav button.cur{outline:2px solid var(--acc);outline-offset:1px}
+.fq-notice{border:1px solid var(--orange);border-radius:6px;padding:8px 10px;margin:10px 0}
+.fq-combo{display:flex;align-items:center;gap:8px;min-height:1.8em;margin:4px 0;font-variant-numeric:tabular-nums;transform-origin:left center}
+.fq-combo b{font-size:1.15em}
+.fq-combo.hot b{color:var(--orange)}
+.fq-combo.fire b{color:var(--bad)}
+.fq-combo.max b{color:var(--purple)}
+.fq-combo.pop{animation:cpop .35s ease-out}
+.fq-combo.lost{animation:cshake .4s}
+.fq-combo.lost b{color:var(--bad)}
+@keyframes cpop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes cshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.fq-combo{animation:none!important}}
+.fl-time{font-variant-numeric:tabular-nums;font-weight:600;margin:10px 0 2px}
+.fl-bar{height:6px;border-radius:3px;background:var(--bd);overflow:hidden;margin:2px 0 6px}
+.fl-bar div{height:100%;width:100%;background:var(--acc)}
+.fq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;flex:1;min-width:0}
+.fq-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:7px 9px;min-width:0;overflow:hidden;border:1px solid var(--bd);border-radius:8px;background:var(--card)}
+.fq-card.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.fq-ct{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.78rem}
+.fq-cd{font-size:.7rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fq-stats{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin:4px 0}
+.fq-stat{text-align:center}
+.fq-stat b{display:block;font-size:1.3rem}
+.fq-setup{margin-top:10px}
+.fq-setup input[type=number]{width:84px;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
+.fq-setup select{padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--card)}
+.fq-tlist{max-height:240px;overflow:auto;border:1px solid var(--bd);border-radius:8px;padding:2px 10px;margin:4px 0}
+.fq-tl{display:flex;align-items:center;gap:8px;padding:6px 0;min-width:0;cursor:pointer}
+.fq-tl input{flex:none;width:18px;height:18px}
+.fq-tl span{flex:1;min-width:0;overflow-wrap:anywhere}
+.fq-qc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:12px 0}
+.th{font-size:1.05rem;margin:22px 0 0;padding-bottom:4px;border-bottom:2px solid var(--acc)}
+table{border-collapse:collapse;margin:.4em 0}td,th{border:1px solid var(--bd);padding:3px 8px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+footer{max-width:780px;margin:0 auto;padding:0 14px 16px;color:var(--mut);font-size:.8rem}
+.ban-wrap{display:flex;justify-content:center;max-width:780px;margin:0 auto;padding:14px 14px 0}
+.ban{font:clamp(6px,3vw,14px)/1.05 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace;white-space:pre;overflow:hidden;width:fit-content;max-width:100%;margin:0;padding:0;text-align:left;background-image:linear-gradient(90deg,#e93147,#ec7500);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body.cols main.read{column-count:2;column-gap:16px}
+body.cols .fq-qc{break-inside:avoid}
+@media print{.noprint,.fq-head,.fq-strip,footer{display:none}body{font-size:11pt}.fq-qc{break-inside:avoid}.fq-sol summary{color:#000}.th{break-after:avoid}}
+</style></head><body>
+<div class="ban-wrap"><pre class="ban">███████╗███████╗███╗   ██╗██████╗ ██╗███████╗
+██╔════╝██╔════╝████╗  ██║██╔══██╗██║██╔════╝
+█████╗  █████╗  ██╔██╗ ██║██████╔╝██║███████╗
+██╔══╝  ██╔══╝  ██║╚██╗██║██╔══██╗██║╚════██║
+██║     ███████╗██║ ╚████║██║  ██║██║███████║
+╚═╝     ╚══════╝╚═╝  ╚═══╝╚═╝  ╚═╝╚═╝╚══════╝
+                                 - C.D. ZASPA</pre></div>
+<header><h1>madaspaker-in-the-house</h1><div class="sub">103 questions in the bank &middot; made 2026-12-21</div></header>
+<main id="app"></main>
+<footer>Pick a mode, the topics you want and how many questions; each new set uses questions you have not seen yet this round (in the topics you ticked), and when those run out a new round starts for them. Practice: tap a choice to see the answer (combo streak and win rate count here). Exam: answer everything, then Submit. Flash: timed guess, then the answer, then it moves on by itself. Read: answers and solutions shown. Your progress is saved on this device, so a reload will not lose it. Formulas need internet.</footer>
+<script>
+var DATA=[{"t":"theory-of-machines","q":"\u003cp>In a lifting machine, it was found that the effort was moved by $400\\text{ mm}$ to lift a load by $10\\text{ mm}$. This machine is used to lift a load of $60{,}000\\text{ N}$ by an effort of $2{,}000\\text{ N}$. Determine the ideal effort.\u003c/p>","c":[["A","$2.4\\text{ kN}$"],["B","$0.62\\text{ kN}$"],["C","$1.5\\text{ kN}$"],["D","$3.3\\text{ kN}$"]],"a":"C","s":"\u003col>\u003cli>Velocity ratio: $$VR = \\frac{400}{10} = 40$$\u003c/li>\u003cli>Ideal effort (no friction): $$P_{ideal} = \\frac{W}{VR} = \\frac{60{,}000}{40} = 1500\\text{ N} = 1.5\\text{ kN}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($1.5\\text{ kN}$)\u003c/p>"},{"t":"shafts","q":"\u003cp>Find the torsional deflection of the solid steel shaft, $100\\text{ mm}$ in diameter and $1300\\text{ mm}$ long subjected to a twisting moment of $3 \\times 10^6\\text{ N-mm}$. The torsional modulus of elasticity is $80{,}000\\text{ N/mm}^2$.\u003c/p>","c":[["A","$0.285\\text{ deg}$"],["B","$0.302\\text{ deg}$"],["C","$0.354\\text{ deg}$"],["D","$0.287\\text{ deg}$"]],"a":"A","s":"\u003col>\u003cli>Polar moment: $$J = \\frac{\\pi(100)^4}{32} = 9.817 \\times 10^6\\text{ mm}^4$$\u003c/li>\u003cli>Twist angle: $$\\theta = \\frac{TL}{JG} = \\frac{(3 \\times 10^6)(1300)}{(9.817 \\times 10^6)(80{,}000)} = 4.966 \\times 10^{-3}\\text{ rad} = 0.2845^\\circ$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($0.285^\\circ$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>Find the factor of safety allowed in a piston rod $200\\text{ mm}$ diameter if the maximum tensile pull in the rod under working conditions is one Mega Newton and the tensile strength of the material is $600\\text{ MN/m}^2$.\u003c/p>","c":[["A","$18.85$"],["B","$15.45$"],["C","$16.45$"],["D","$20.35$"]],"a":"A","s":"\u003col>\u003cli>Given: $d = 200\\text{ mm} = 0.200\\text{ m}$, $F = 1\\text{ MN}$, and $\\sigma_u = 600\\text{ MN/m}^2$.\u003c/li>\u003cli>Cross-sectional area of the rod:\u003c/li>\u003c/ol>\u003cp>$$A = \\frac{\\pi}{4} d^2 = \\frac{\\pi}{4}(0.200)^2 = 0.01\\pi\\text{ m}^2 \\approx 0.031416\\text{ m}^2$$\u003c/p>\u003col>\u003cli>Working tensile stress:\u003c/li>\u003c/ol>\u003cp>$$\\sigma_w = \\frac{F}{A} = \\frac{1\\text{ MN}}{0.031416\\text{ m}^2} \\approx 31.831\\text{ MN/m}^2$$\u003c/p>\u003col>\u003cli>Factor of safety:\u003c/li>\u003c/ol>\u003cp>$$\\text{FS} = \\frac{\\sigma_u}{\\sigma_w} = \\frac{600}{31.831} \\approx 18.85$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($18.85$)\u003c/p>"},{"t":"bearings","q":"\u003cp>Using FBMA load rating, determine the equivalent static load for a radial deep groove ball bearing subjected to a radial load of $3000\\text{ lb}$ and a thrust load of $1000\\text{ lb}$. ($X_o = 0.6$ and $Y_o = 0.5$)?\u003c/p>","c":[["A","$2300\\text{ lbf}$"],["B","$4300\\text{ lbf}$"],["C","$3200\\text{ lbf}$"],["D","$5400\\text{ lbf}$"]],"a":"A","s":"\u003cp>Static equivalent load from the given factors:\u003c/p>\u003cp>$$P_o = X_oF_r + Y_oF_a = (0.6)(3000) + (0.5)(1000) = 2300\\text{ lbf}$$\u003c/p>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; The standard AFBMA rule also requires $P_o \\ge F_r$, which would give $3000\\text{ lbf}$. Using only the given factors, the result matches the key.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($2300\\text{ lbf}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A straight steel beam $200\\text{ ft}$ long is installed when the temperature is $40^\\circ\\text{F}$. It is supported in such a manner as to allow only $0.5\\text{ in}$ in longitudinal expansion. Lateral support is provided to prevent buckling. If the temperature increases to $100^\\circ\\text{F}$, what is the compressive stress of the member?\u003c/p>","c":[["A","$3.4\\text{ ksi}$"],["B","$7.2\\text{ ksi}$"],["C","$9.6\\text{ ksi}$"],["D","$11.3\\text{ ksi}$"]],"a":"D","s":"\u003cp>Assume $\\alpha = 6.5 \\times 10^{-6}\\text{ /}^\\circ\\text{F}$ and $E = 29 \\times 10^6\\text{ psi}$.\u003c/p>\u003col>\u003cli>Free expansion: $$\\delta_T = \\alpha L \\Delta T = (6.5 \\times 10^{-6})(2400)(60) = 0.936\\text{ in}$$\u003c/li>\u003cli>Restrained expansion: $$\\delta = 0.936 - 0.5 = 0.436\\text{ in}$$\u003c/li>\u003cli>Stress: $$\\sigma = E\\frac{\\delta}{L} = (29 \\times 10^6)\\frac{0.436}{2400} = 5270\\text{ psi} \\approx 5.27\\text{ ksi}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed $\\sigma \\approx 5.27\\text{ ksi}$ (about $5.45\\text{ ksi}$ if $E = 30 \\times 10^6\\text{ psi}$). No option is within 1%. The keyed $11.3\\text{ ksi}$ equals $E\\alpha\\Delta T$, which ignores the $0.5\\text{ in}$ allowed expansion.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D (keyed; computed $\\approx 5.27\\text{ ksi}$)\u003c/p>"},{"t":"bearings","q":"\u003cp>A roller bearing is exposed to an equivalent radial load of $1000\\text{ lbf}$. The basic load rating of the bearing is $3480\\text{ lbf}$. If the rotational speed is $200\\text{ rev/min}$, calculate the rated life ($L_{10}$) of the bearing.\u003c/p>","c":[["A","$3200\\text{ hr}$"],["B","$5400\\text{ hr}$"],["C","$5300\\text{ hr}$"],["D","$5500\\text{ hr}$"]],"a":"C","s":"\u003cp>For roller bearings the life exponent is $10/3$:\u003c/p>\u003col>\u003cli>Life in revolutions: $$L_{10} = \\left(\\frac{C}{P}\\right)^{10/3}(10^6) = (3.48)^{3.333}(10^6) = 63.86 \\times 10^6\\text{ rev}$$\u003c/li>\u003cli>Life in hours: $$L_{10} = \\frac{63.86 \\times 10^6}{(200)(60)} = 5322\\text{ hr}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($5300\\text{ hr}$)\u003c/p>"},{"t":"power-chains-and-sprockets","q":"\u003cp>For reduction of speed from $200$ to $100\\text{ rpm}$, a chain drive is used. Determine the number of teeth on the driven sprocket if the number of teeth on the DRIVING sprocket is $20$.\u003c/p>","c":[["A","$35$"],["B","$10$"],["C","$50$"],["D","$40$"]],"a":"D","s":"\u003cp>Teeth are inversely proportional to speed:\u003c/p>\u003cp>$$N_1 T_1 = N_2 T_2 \\Rightarrow T_2 = \\frac{(200)(20)}{100} = 40$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($40\\text{ teeth}$)\u003c/p>"},{"t":"power-screws","q":"\u003cp>A power transmission screw having a square thread of $30 \\times 4$ propels a weight of $25\\text{ kN}$ at a speed of $5\\text{ m/min}$. What is the INSIDE diameter of the screw?\u003c/p>","c":[["A","$24\\text{ mm}$"],["B","$26\\text{ mm}$"],["C","$30\\text{ mm}$"],["D","$34\\text{ mm}$"]],"a":"B","s":"\u003cp>For a square thread the depth is $p/2$, so the root diameter is:\u003c/p>\u003cp>$$d_r = d - p = 30 - 4 = 26\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($26\\text{ mm}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>Two barges, one weighing $10\\text{ tons}$, the other weighing $20\\text{ tons}$ are connected by a cable in quiet water. Initially the barges are at rest $100\\text{ feet}$ apart. The cable is reeled in until the barges are $50\\text{ feet}$ apart. If the friction is negligible, calculate the distance moved by the $10\\text{ ton}$ barge.\u003c/p>","c":[["A","$33.3\\text{ ft}$"],["B","$55.5\\text{ ft}$"],["C","$44.4\\text{ ft}$"],["D","$22.2\\text{ ft}$"]],"a":"A","s":"\u003col>\u003cli>Given: $m_1 = 10\\text{ tons}$, $m_2 = 20\\text{ tons}$, and relative displacement $x_1 + x_2 = 100 - 50 = 50\\text{ ft}$.\u003c/li>\u003cli>Because external horizontal forces are zero, the center of mass does not shift ($m_1 x_1 = m_2 x_2$):\u003c/li>\u003c/ol>\u003cp>$$10 x_1 = 20(50 - x_1) \\implies 30 x_1 = 1,000 \\implies x_1 = \\frac{100}{3} \\approx 33.3\\text{ ft}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($33.3\\text{ ft}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A machine member is subjected to the following stresses $\\sigma_x = 120\\text{ MPa}$, $\\tau_{xy} = 20\\text{ MPa}$. Find the equivalent stress as per maximum SHEAR stress theory.\u003c/p>","c":[["A","$150.7\\text{ MPa}$"],["B","$135.8\\text{ MPa}$"],["C","$126.5\\text{ MPa}$"],["D","$150.3\\text{ MPa}$"]],"a":"C","s":"\u003cp>With $\\sigma_y = 0$, the equivalent stress is twice the maximum shear stress:\u003c/p>\u003cp>$$\\sigma_e = \\sqrt{\\sigma_x^2 + 4\\tau_{xy}^2} = \\sqrt{120^2 + 4(20)^2} = \\sqrt{16{,}000} = 126.5\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($126.5\\text{ MPa}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>Compute the total elongation caused by an axial load of $100\\text{ kN}$ applied to a flat bar $20\\text{ mm}$ thick, tapering from a width of $120\\text{ mm}$ to $40\\text{ mm}$ in a length of $10\\text{ m}$. Assume $E = 200\\text{ GPa}$.\u003c/p>","c":[["A","$2.44\\text{ mm}$"],["B","$3.44\\text{ mm}$"],["C","$5.44\\text{ mm}$"],["D","$4.44\\text{ mm}$"]],"a":"B","s":"\u003col>\u003cli>Given: $P = 100\\text{ kN} = 100,000\\text{ N}$, $t = 20\\text{ mm} = 0.020\\text{ m}$, $b_1 = 120\\text{ mm} = 0.120\\text{ m}$, $b_2 = 40\\text{ mm} = 0.040\\text{ m}$, $L = 10\\text{ m}$, and $E = 200\\text{ GPa} = 200 \\times 10^9\\text{ Pa}$.\u003c/li>\u003cli>Elongation of a linearly tapering rectangular bar:\u003c/li>\u003c/ol>\u003cp>$$\\delta = \\frac{P L}{E t (b_1 - b_2)} \\ln\\left(\\frac{b_1}{b_2}\\right) = \\frac{(100,000)(10)}{(200 \\times 10^9)(0.020)(0.120 - 0.040)} \\ln\\left(\\frac{120}{40}\\right)$$\u003cbr>$$\\delta = (0.003125\\text{ m}) \\ln(3) \\approx 0.003433\\text{ m} = 3.43\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($3.44\\text{ mm}$)\u003c/p>"},{"t":"shafts","q":"\u003cp>If the equivalent torque in a shaft is $600\\text{ N-m}$ and the bending moment is $300\\text{ N-m}$. Compute the equivalent bending moment.\u003c/p>","c":[["A","$560$"],["B","$450$"],["C","$650$"],["D","$550$"]],"a":"B","s":"\u003cp>The equivalent bending moment is:\u003c/p>\u003cp>$$M_e = \\frac{1}{2}\\left(M + T_e\\right) = \\frac{1}{2}(300 + 600) = 450\\text{ N-m}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($450\\text{ N-m}$)\u003c/p>"},{"t":"clutches","q":"\u003cp>Determine the AVERAGE pressure in a plate clutch where the axial force is $1000\\text{ lbf}$, the inside radius of contact is $R_i = 2\\text{ in}$, the outer radius of contact is $R_o = 4\\text{ in}$. Note: assume uniform wear?\u003c/p>","c":[["A","$19.9\\text{ psi}$"],["B","$26.5\\text{ psi}$"],["C","$38.9\\text{ psi}$"],["D","$39.8\\text{ psi}$"]],"a":"B","s":"\u003cp>The average pressure is the axial force divided by the contact area:\u003c/p>\u003cp>$$p_{avg} = \\frac{F}{\\pi (R_o^2 - R_i^2)} = \\frac{1000}{\\pi (16 - 4)} = 26.53\\text{ psi}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($26.5\\text{ psi}$)\u003c/p>"},{"t":"belts","q":"\u003cp>Calculate the angle of contact on the small pulley for a belt drive with a $60\\text{-in}$ center distance if the pulley diameters are $4\\text{ inches}$ and $10\\text{ inches}$ respectively.\u003c/p>","c":[["A","$174.27\\text{ deg}$"],["B","$154.32\\text{ deg}$"],["C","$155.67\\text{ deg}$"],["D","$148.91\\text{ deg}$"]],"a":"A","s":"\u003cp>For an open belt, the contact angle on the small pulley is:\u003c/p>\u003cp>$$\\theta = 180^\\circ - 2\\sin^{-1}\\left(\\frac{D-d}{2C}\\right) = 180^\\circ - 2\\sin^{-1}\\left(\\frac{6}{120}\\right) = 180^\\circ - 5.732^\\circ = 174.27^\\circ$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($174.27^\\circ$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A piece of stock $8''$ long is $3''$ diameter at one end and $1\\text{-}1/2''$ diameter at the other end. The taper per inch is:\u003c/p>","c":[["A","$1/2''$"],["B","$3/4''$"],["C","$3/16''$"],["D","$5/16''$"]],"a":"C","s":"\u003col>\u003cli>Given: $L = 8\\text{ in.}$, $D = 3\\text{ in.}$, and $d = 1.5\\text{ in.}$\u003c/li>\u003cli>Taper per inch:\u003c/li>\u003c/ol>\u003cp>$$\\text{TPI} = \\frac{D - d}{L} = \\frac{3 - 1.5}{8} = \\frac{1.5}{8} = \\frac{3}{16}\\text{ in.}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($3/16''$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>An angle bar of outside dimensions $75\\text{ mm}$ by $75\\text{ mm}$ and $4.05\\text{ m}$ long stretches one millimeter when a tensile load of $100\\text{ kN}$ is applied. If $E = 200\\text{ kN/mm}^2$, find the thickness of the angle bar.\u003c/p>","c":[["A","$20\\text{ mm}$"],["B","$15\\text{ mm}$"],["C","$30\\text{ mm}$"],["D","$10\\text{ mm}$"]],"a":"B","s":"\u003col>\u003cli>Given: leg width $b = 75\\text{ mm}$, $L = 4.05\\text{ m} = 4,050\\text{ mm}$, $\\delta = 1\\text{ mm}$, $P = 100\\text{ kN}$, and $E = 200\\text{ kN/mm}^2$.\u003c/li>\u003cli>Required cross-sectional area from Hooke's law ($\\delta = \\frac{P L}{A E}$):\u003c/li>\u003c/ol>\u003cp>$$A = \\frac{P L}{\\delta E} = \\frac{(100)(4,050)}{(1)(200)} = 2,025\\text{ mm}^2$$\u003c/p>\u003col>\u003cli>Area of an equal-leg angle bar of outside dimension $b$ and thickness $t$:\u003c/li>\u003c/ol>\u003cp>$$A = 2 b t - t^2 \\implies 2(75)t - t^2 = 2,025 \\implies t^2 - 150t + 2,025 = 0$$\u003c/p>\u003col>\u003cli>Factoring $(t - 15)(t - 135) = 0$ with $t &lt; 75\\text{ mm}$ yields:\u003c/li>\u003c/ol>\u003cp>$$t = 15\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($15\\text{ mm}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>Find what direct tensile load if suddenly applied on a bar $45\\text{ mm}$ diameter and $3\\text{ m}$ long would cause an instantaneous extension of $1.5\\text{ mm}$. $E$ for the material $= 200\\text{ GN/m}^2$.\u003c/p>","c":[["A","$79.52\\text{ kN}$"],["B","$54.67\\text{ kN}$"],["C","$69.25\\text{ kN}$"],["D","$88.24\\text{ kN}$"]],"a":"A","s":"\u003col>\u003cli>Given: $d = 45\\text{ mm} = 0.045\\text{ m}$, $L = 3\\text{ m}$, $\\delta = 1.5\\text{ mm} = 0.0015\\text{ m}$, and $E = 200\\text{ GN/m}^2 = 200 \\times 10^9\\text{ Pa}$.\u003c/li>\u003cli>Cross-sectional area:\u003c/li>\u003c/ol>\u003cp>$$A = \\frac{\\pi}{4} d^2 = \\frac{\\pi}{4}(0.045)^2 \\approx 0.00159043\\text{ m}^2$$\u003c/p>\u003col>\u003cli>For a suddenly applied load, the instantaneous stress is $\\sigma = \\frac{2P}{A}$, so $\\delta = \\frac{2PL}{AE}$:\u003c/li>\u003c/ol>\u003cp>$$P = \\frac{A E \\delta}{2 L} = \\frac{(0.00159043)(200 \\times 10^9)(0.0015)}{2(3)} \\approx 79,522\\text{ N} = 79.52\\text{ kN}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($79.52\\text{ kN}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A rectangular steel bar is $2\\text{\"} \\times 3\\text{\"}$ in cross section and $40\\text{ in}$ long. If the yield point of the material used is $50{,}000\\text{ psi}$ and axial load is applied at the ends, determine the slenderness ratio ($L/k$) using Euler formula.\u003c/p>","c":[["A","$69.3$"],["B","$109$"],["C","$32.8$"],["D","$120$"]],"a":"A","s":"\u003cp>Assume pin-ended (rounded-end) conditions. The bar buckles about the weaker axis, which has the least radius of gyration:\u003c/p>\u003cp>$$k_{min} = \\frac{b}{\\sqrt{12}} = \\frac{2}{\\sqrt{12}} = 0.5774\\text{ in}$$\u003cbr>$$\\frac{L}{k} = \\frac{40}{0.5774} = 69.28$$\u003c/p>\u003cp>The yield point is not needed to compute the slenderness ratio itself.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($69.3$)\u003c/p>"},{"t":"bolts-and-screws","q":"\u003cp>An SAE bolt is loaded by a tensile proof load. The sum of the bolt's root diameter and pitch diameter is $1\\text{ in}$. Under a proof stress of $70{,}000\\text{ lbf/in}^2$, the bolt elongated $0.0147\\text{ in}$. What is the spring constant for the bolt?\u003c/p>","c":[["A","$6.8 \\times 10^5\\text{ psi}$"],["B","$19 \\times 10^5\\text{ psi}$"],["C","$9.4 \\times 10^5\\text{ psi}$"],["D","$27 \\times 10^5\\text{ psi}$"]],"a":"C","s":"\u003cp>The tensile stress area uses the mean of the root and pitch diameters:\u003c/p>\u003col>\u003cli>$$A_t = \\frac{\\pi}{4}\\left(\\frac{d_r + d_p}{2}\\right)^2 = \\frac{\\pi}{4}(0.5)^2 = 0.19635\\text{ in}^2$$\u003c/li>\u003cli>Proof load: $$F_p = (70{,}000)(0.19635) = 13{,}744\\text{ lbf}$$\u003c/li>\u003cli>Spring constant: $$k = \\frac{F_p}{\\delta} = \\frac{13{,}744}{0.0147} = 9.35 \\times 10^5\\text{ lbf/in}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($9.4 \\times 10^5\\text{ psi}$)\u003c/p>"},{"t":"theory-of-machines","q":"\u003cp>Calculate the total number of instantaneous centers of the mechanism that has $6$ binary links.\u003c/p>","c":[["A","$10$"],["B","$15$"],["C","$12$"],["D","$16$"]],"a":"B","s":"\u003cp>The number of instantaneous centers for $n$ links is:\u003c/p>\u003cp>$$N = \\frac{n(n-1)}{2} = \\frac{6(5)}{2} = 15$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($15$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A carbide face milling cutter of $200\\text{ mm}$ diameter is used to take one cut across the face of a block of aluminum which is $200\\text{ mm}$ wide. The length of block is $450\\text{ mm}$. If a feed of $0.75\\text{ mm/rev}$ is used, how long will it take to machine one cut on the block? The total travel is $12\\text{ mm}$. The cutting speed is $320\\text{ m/min}$.\u003c/p>","c":[["A","$2.45\\text{ min}$"],["B","$2.09\\text{ min}$"],["C","$1.45\\text{ min}$"],["D","$1.22\\text{ min}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 200\\text{ mm} = 0.200\\text{ m}$, $L = 450\\text{ mm}$, approach/overtravel allowance $= 12\\text{ mm}$, $f = 0.75\\text{ mm/rev}$, and $V = 320\\text{ m/min}$.\u003c/li>\u003cli>Spindle speed:\u003c/li>\u003c/ol>\u003cp>$$N = \\frac{V}{\\pi D} = \\frac{320}{\\pi (0.200)} \\approx 509.30\\text{ rpm}$$\u003c/p>\u003col>\u003cli>Table feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f N = (0.75)(509.30) \\approx 381.97\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Total cutting length $L_{\\text{total}} = 450 + 12 = 462\\text{ mm}$:\u003c/li>\u003c/ol>\u003cp>$$t_m = \\frac{462}{381.97} \\approx 1.21\\text{ min}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($1.22\\text{ min}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>In a set of rope pulley blocks which has $3$ pulleys in the top block and $2$ in the bottom, an effort of $300\\text{ N}$ is required to lift a load of $1.26\\text{ kN}$. Find the velocity ratio.\u003c/p>","c":[["A","$3$"],["B","$4$"],["C","$2$"],["D","$5$"]],"a":"D","s":"\u003col>\u003cli>For a rope block-and-tackle system, the velocity ratio ($\\text{VR}$) equals the total number of pulleys across the upper and lower blocks (the number of rope falls supporting the movable block).\u003c/li>\u003cli>Given $3$ pulleys in the top block and $2$ pulleys in the bottom block:\u003c/li>\u003c/ol>\u003cp>$$\\text{VR} = 3 + 2 = 5$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($5$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A projectile weighing $100\\text{ pounds}$ strikes the concrete wall of a fort with an impact velocity of $1200\\text{ feet per second}$. The projectile comes to rest in $0.01\\text{ second}$, having penetrated the $8\\text{-foot}$ thick wall to a distance of $6\\text{ feet}$. What is the average force exerted on the wall by the projectile?\u003c/p>","c":[["A","$2.73 \\times 10^5\\text{ lbs}$"],["B","$4.73 \\times 10^5\\text{ lbs}$"],["C","$5.73 \\times 10^5\\text{ lbs}$"],["D","$3.73 \\times 10^5\\text{ lbs}$"]],"a":"D","s":"\u003col>\u003cli>Given: $W = 100\\text{ lbf}$, $v_0 = 1,200\\text{ ft/s}$, $v_f = 0\\text{ ft/s}$, $\\Delta t = 0.01\\text{ s}$, and $g = 32.174\\text{ ft/s}^2$.\u003c/li>\u003cli>Applying the impulse-momentum principle ($F_{\\text{avg}} \\Delta t = m \\Delta v$):\u003c/li>\u003c/ol>\u003cp>$$F_{\\text{avg}} = \\frac{W v_0}{g \\Delta t} = \\frac{(100)(1,200)}{(32.174)(0.01)} \\approx 3.73 \\times 10^5\\text{ lbs}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($3.73 \\times 10^5\\text{ lbs}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>What is the natural frequency of an oscillating body whose period of oscillation is $1.8\\text{ s}$?\u003c/p>","c":[["A","$1.8\\text{ rad/s}$"],["B","$2.65\\text{ rad/s}$"],["C","$3.49\\text{ rad/s}$"],["D","$4.24\\text{ rad/s}$"]],"a":"C","s":"\u003col>\u003cli>Given: period $T = 1.8\\text{ s}$.\u003c/li>\u003cli>Natural circular frequency:\u003c/li>\u003c/ol>\u003cp>$$\\omega_n = \\frac{2\\pi}{T} = \\frac{2\\pi}{1.8} \\approx 3.49\\text{ rad/s}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($3.49\\text{ rad/s}$)\u003c/p>"},{"t":"clutches","q":"\u003cp>A soft surface cone clutch must handle $215 \\times 10^3\\text{ N}\\cdot\\text{mm}$ of torque at $1,200\\text{ rpm}$. The large diameter of the clutch is $350\\text{ mm}$ and the included angle is $20^\\circ$. The width of the face is $75\\text{ mm}$. Using a coefficient of friction of $0.20$, determine the axial force required to engage the clutch.\u003c/p>","c":[["A","$3,363.4\\text{ N}$"],["B","$5,363.4\\text{ N}$"],["C","$4,363.4\\text{ N}$"],["D","$2,363.4\\text{ N}$"]],"a":"D","s":"\u003col>\u003cli>Given: $T = 215 \\times 10^3\\text{ N}\\cdot\\text{mm}$, $D_o = 350\\text{ mm}$ ($R_o = 175\\text{ mm}$), half-cone angle $\\alpha = \\frac{20^\\circ}{2} = 10^\\circ$, face width $b = 75\\text{ mm}$, and $\\mu = 0.20$.\u003c/li>\u003cli>Inner friction radius:\u003c/li>\u003c/ol>\u003cp>$$R_i = R_o - b \\sin\\alpha = 175 - 75\\sin 10^\\circ \\approx 161.976\\text{ mm}$$\u003c/p>\u003col>\u003cli>Mean friction radius (uniform pressure):\u003c/li>\u003c/ol>\u003cp>$$R_m = \\frac{2}{3}\\left(\\frac{R_o^3 - R_i^3}{R_o^2 - R_i^2}\\right) = \\frac{2}{3}\\left(\\frac{175^3 - 161.976^3}{175^2 - 161.976^2}\\right) \\approx 168.572\\text{ mm}$$\u003c/p>\u003col>\u003cli>Normal force $F_n$ and axial engaging force $F_a = F_n(\\sin\\alpha + \\mu\\cos\\alpha)$:\u003c/li>\u003c/ol>\u003cp>$$F_n = \\frac{T}{\\mu R_m} = \\frac{215,000}{(0.20)(168.572)} \\approx 6,377.1\\text{ N}$$\u003cbr>$$F_a = (6,377.1)(\\sin 10^\\circ + 0.20\\cos 10^\\circ) \\approx 2,363.4\\text{ N}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($2,363.4\\text{ N}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A body weight $1000\\text{ kg}$ falls $8\\text{ cm}$ and strikes a $500\\text{ kg/cm}$ spring. Calculate the deformation of the spring.\u003c/p>","c":[["A","$10\\text{ cm}$"],["B","$8\\text{ cm}$"],["C","$12\\text{ cm}$"],["D","$4\\text{ cm}$"]],"a":"B","s":"\u003cp>Treat the weight as $1000\\text{ kgf}$. Energy balance, with the fall continuing through the deflection $\\delta$:\u003c/p>\u003cp>$$W(h + \\delta) = \\frac{1}{2}k\\delta^2$$\u003cbr>$$1000(8 + \\delta) = 250\\delta^2 \\Rightarrow \\delta^2 - 4\\delta - 32 = 0$$\u003cbr>$$\\delta = \\frac{4 + \\sqrt{16 + 128}}{2} = 8\\text{ cm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($8\\text{ cm}$)\u003c/p>"},{"t":"pressure-vessels","q":"\u003cp>The ends of a cylindrical pressure vessel of $900\\text{ mm}$ internal diameter are hemispherical and constructed of plates $20\\text{ mm}$ thick. Find the stress in the hemispherical ends when the internal pressure is $28\\text{ bar}$ ($28 \\times 10^5\\text{ N/m}^2$).\u003c/p>","c":[["A","$35.1\\text{ MPa}$"],["B","$25.4\\text{ MPa}$"],["C","$31.5\\text{ MPa}$"],["D","$24.5\\text{ MPa}$"]],"a":"C","s":"\u003col>\u003cli>Given: $D = 900\\text{ mm}$, $t = 20\\text{ mm}$, and $p = 28\\text{ bar} = 28 \\times 10^5\\text{ N/m}^2 = 2.8\\text{ MPa}$.\u003c/li>\u003cli>Thin-walled spherical/hemispherical shell membrane stress:\u003c/li>\u003c/ol>\u003cp>$$\\sigma = \\frac{p D}{4 t} = \\frac{(2.8)(900)}{4(20)} = \\frac{2,520}{80} = 31.5\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($31.5\\text{ MPa}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A steel flat of $10\\text{ mm}$ width and $16\\text{ mm}$ thick is bent into an arc of $12\\text{ m}$ radius. If the modulus of elasticity of steel flat is $2 \\times 10^5\\text{ MPa}$, find the maximum intensity of stress induced in the cross section.\u003c/p>","c":[["A","$154.7\\text{ MPa}$"],["B","$133.3\\text{ MPa}$"],["C","$254.7\\text{ MPa}$"],["D","$266\\text{ MPa}$"]],"a":"B","s":"\u003cp>Bending occurs through the $16\\text{ mm}$ thickness, so $c = 8\\text{ mm}$:\u003c/p>\u003cp>$$\\sigma_{max} = \\frac{E c}{R} = \\frac{(2 \\times 10^5)(8)}{12{,}000} = 133.3\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($133.3\\text{ MPa}$)\u003c/p>"},{"t":"springs","q":"\u003cp>A spring has a natural length of $12''$ when at rest. If a force of $10\\text{ lbs}$ is required to stretch it $1''$, find the work required (in $\\text{ft-lb}$) to stretch the spring from a total length of $13''$ to a length of $15''$.\u003c/p>","c":[["A","$3~1/3\\text{ ft lb}$"],["B","$4~1/3\\text{ ft lb}$"],["C","$2~1/3\\text{ ft lb}$"],["D","$3~1/3\\text{ ft lb}$"]],"a":"D","s":"\u003col>\u003cli>Given: $L_0 = 12\\text{ in.}$, $k = \\frac{10\\text{ lbf}}{1\\text{ in.}} = 10\\text{ lbf/in.} = 120\\text{ lbf/ft}$, initial extension $x_1 = 13 - 12 = 1\\text{ in.} = \\frac{1}{12}\\text{ ft}$, and final extension $x_2 = 15 - 12 = 3\\text{ in.} = \\frac{3}{12}\\text{ ft}$.\u003c/li>\u003cli>Work required to stretch the spring:\u003c/li>\u003c/ol>\u003cp>$$W = \\frac{1}{2} k (x_2^2 - x_1^2) = \\frac{1}{2}(120)\\left[\\left(\\frac{3}{12}\\right)^2 - \\left(\\frac{1}{12}\\right)^2\\right] = 60\\left(\\frac{8}{144}\\right) = \\frac{10}{3} = 3\\frac{1}{3}\\text{ ft-lb}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($3~1/3\\text{ ft lb}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A forged steel link with uniform diameter of $36\\text{ mm}$ at the center is subjected to an axial force that varies from $50\\text{ kN}$ in compression to $190\\text{ kN}$ in tension. The tensile, yield and corrected endurance strengths of the steel material are $600\\text{ MPa}$, $420\\text{ MPa}$ and $240\\text{ MPa}$ respectively. Calculate the MEAN stress.\u003c/p>","c":[["A","$86.78\\text{ MPa}$"],["B","$117.89\\text{ MPa}$"],["C","$165.6\\text{ MPa}$"],["D","$204.7\\text{ MPa}$"]],"a":"B","s":"\u003col>\u003cli>Area: $$A = \\frac{\\pi}{4}(36)^2 = 1017.9\\text{ mm}^2$$\u003c/li>\u003cli>Mean force: $$F_m = \\frac{190 + (-50)}{2} = 70\\text{ kN}$$\u003c/li>\u003cli>Mean stress: $$\\sigma_m = \\frac{70{,}000}{1017.9} = 68.77\\text{ MPa}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed mean stress $\\approx 68.77\\text{ MPa}$. No option is within 1%. The keyed B ($117.89\\text{ MPa}$) equals the variable stress $\\dfrac{(190+50)(1000)}{2(1017.9)}$, so the question and key appear swapped with Problem 036.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B (keyed; computed $\\approx 68.77\\text{ MPa}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A cast iron (CI) beam is supported at two points $4\\text{ m}$ apart and carries a concentrated load of $120\\text{ N}$ at its center. Find the maximum bending moment. Note: the cross section is $60\\text{ mm}$ external diameter and $40\\text{ mm}$ internal diameter.\u003c/p>","c":[["A","$120\\text{ N-m}$"],["B","$10\\text{ N-m}$"],["C","$1000\\text{ N-m}$"],["D","$10{,}000\\text{ N-m}$"]],"a":"A","s":"\u003cp>For a simply supported beam with a central point load (the cross section is not needed):\u003c/p>\u003cp>$$M_{max} = \\frac{PL}{4} = \\frac{(120)(4)}{4} = 120\\text{ N-m}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($120\\text{ N-m}$)\u003c/p>"},{"t":"pressure-vessels","q":"\u003cp>Calculate the maximum stress in the material of a solid drawn steel steam pipe $200\\text{ mm}$ internal diameter and $8\\text{ mm}$ thick when the steam pressure is $18\\text{ bar}$ ($18 \\times 10^5\\text{ N/m}^2$). What is the factor of safety if the tensile strength of the steel is $400\\text{ MN/m}^2$?\u003c/p>","c":[["A","$22.5\\text{ MPa}$"],["B","$33.5\\text{ MPa}$"],["C","$25.2\\text{ MPa}$"],["D","$35.3\\text{ MPa}$"]],"a":"A","s":"\u003col>\u003cli>Given: $D = 200\\text{ mm}$, $t = 8\\text{ mm}$, and $p = 18\\text{ bar} = 18 \\times 10^5\\text{ N/m}^2 = 1.8\\text{ MPa}$.\u003c/li>\u003cli>Maximum stress (circumferential hoop stress):\u003c/li>\u003c/ol>\u003cp>$$\\sigma_t = \\frac{p D}{2 t} = \\frac{(1.8)(200)}{2(8)} = 22.5\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($22.5\\text{ MPa}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>The diameter of the small pulley of a set of differential pulley blocks is $130\\text{ mm}$. When lifting a load of $560\\text{ N}$ the effort required is $50\\text{ N}$ and the efficiency is $40\\%$. Find the diameter of the large pulley.\u003c/p>","c":[["A","$170\\text{ mm}$"],["B","$140\\text{ mm}$"],["C","$160\\text{ mm}$"],["D","$150\\text{ mm}$"]],"a":"B","s":"\u003col>\u003cli>Given: $D_2 = 130\\text{ mm}$, $W = 560\\text{ N}$, $P = 50\\text{ N}$, and $\\eta = 0.40$.\u003c/li>\u003cli>Mechanical advantage and velocity ratio:\u003c/li>\u003c/ol>\u003cp>$$\\text{MA} = \\frac{W}{P} = \\frac{560}{50} = 11.2, \\qquad \\text{VR} = \\frac{\\text{MA}}{\\eta} = \\frac{11.2}{0.40} = 28$$\u003c/p>\u003col>\u003cli>From the differential pulley velocity ratio formula $\\text{VR} = \\frac{2 D_1}{D_1 - D_2}$:\u003c/li>\u003c/ol>\u003cp>$$28 = \\frac{2 D_1}{D_1 - 130} \\implies 28 D_1 - 3,640 = 2 D_1 \\implies D_1 = \\frac{3,640}{26} = 140\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($140\\text{ mm}$)\u003c/p>"},{"t":"keys","q":"\u003cp>A shaft with a keyway transmits $300\\text{ hp}$ at $1200\\text{ rev/min}$. The shaft is $2\\text{ ft}$ long with a diameter of $3\\text{ in}$. The keyway has a width of $1\\text{ in}$ and a length of $3\\text{ in}$. What is the shear stress of the keyway?\u003c/p>","c":[["A","$1420\\text{ psi}$"],["B","$1600\\text{ psi}$"],["C","$1600\\text{ psi}$"],["D","$3500\\text{ psi}$"]],"a":"D","s":"\u003col>\u003cli>Torque: $$T = \\frac{63{,}025\\,(\\text{hp})}{N} = \\frac{63{,}025(300)}{1200} = 15{,}756\\text{ in-lbf}$$\u003c/li>\u003cli>Force on the key at the shaft surface: $$F = \\frac{T}{d/2} = \\frac{15{,}756}{1.5} = 10{,}504\\text{ lbf}$$\u003c/li>\u003cli>Shear area: $$A = wL = (1)(3) = 3\\text{ in}^2$$\u003c/li>\u003cli>Shear stress: $$\\tau = \\frac{F}{A} = 3501\\text{ psi}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($3500\\text{ psi}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A square bar of aluminum $50\\text{ mm}$ on a side and $250\\text{ mm}$ long is loaded by axial tensile forces at the ends. Experimentally, it is found that the strain in the direction of the load is $0.001$. Determine the volume of the bar when the load is acting. Consider a Poisson's ratio of $0.33$.\u003c/p>","c":[["A","$6.252125 \\times 10^5\\text{ mm}^3$"],["B","$4.252125 \\times 10^5\\text{ mm}^3$"],["C","$7.252125 \\times 10^5\\text{ mm}^3$"],["D","$5.252125 \\times 10^5\\text{ mm}^3$"]],"a":"A","s":"\u003col>\u003cli>Given: $b_0 = 50\\text{ mm}$, $L_0 = 250\\text{ mm}$, $\\epsilon_x = 0.001$, and $\\nu = 0.33$.\u003c/li>\u003cli>Initial volume:\u003c/li>\u003c/ol>\u003cp>$$V_0 = b_0^2 L_0 = (50)^2 (250) = 6.25 \\times 10^5\\text{ mm}^3$$\u003c/p>\u003col>\u003cli>Volumetric strain under uniaxial loading ($\\epsilon_V = \\epsilon_x(1 - 2\\nu)$):\u003c/li>\u003c/ol>\u003cp>$$\\Delta V = V_0 \\epsilon_x (1 - 2\\nu) = (6.25 \\times 10^5)(0.001)(1 - 0.66) = 212.5\\text{ mm}^3$$\u003c/p>\u003col>\u003cli>Volume under load:\u003c/li>\u003c/ol>\u003cp>$$V = V_0 + \\Delta V = 625,000 + 212.5 = 6.252125 \\times 10^5\\text{ mm}^3$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($6.252125 \\times 10^5\\text{ mm}^3$)\u003c/p>"},{"t":"belts","q":"\u003cp>Compute the surface velocity of a pulley $10\\text{ inches}$ in radius mounted on a shaft running at $360\\text{ rpm}$.\u003c/p>","c":[["A","$1987\\text{ fpm}$"],["B","$1885\\text{ fpm}$"],["C","$1246\\text{ fpm}$"],["D","$1586\\text{ fpm}$"]],"a":"B","s":"\u003cp>$$v = 2\\pi r N = 2\\pi \\left(\\frac{10}{12}\\text{ ft}\\right)(360) = 1885\\text{ fpm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($1885\\text{ fpm}$)\u003c/p>"},{"t":"bolts-and-screws","q":"\u003cp>Determine the load carrying capacity of M16 (coarse series, $A_c = 561\\text{ mm}^2$) bolt by taking allowable tensile stress of $160\\text{ MPa}$.\u003c/p>","c":[["A","$89.8\\text{ kN}$"],["B","$79.3\\text{ kN}$"],["C","$74.5\\text{ kN}$"],["D","$79.6\\text{ kN}$"]],"a":"A","s":"\u003cp>$$F = \\sigma_t A_c = (160)(561) = 89{,}760\\text{ N} = 89.8\\text{ kN}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($89.8\\text{ kN}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>The yield strength of structural steel member is $36{,}000\\text{ psi}$. The tensile stress is $8240\\text{ psi}$. What is the factor of safety in tension?\u003c/p>","c":[["A","$2.5$"],["B","$3.1$"],["C","$3.6$"],["D","$4.4$"]],"a":"D","s":"\u003cp>$$FS = \\frac{S_y}{\\sigma} = \\frac{36{,}000}{8240} = 4.369$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($4.4$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A $1\\text{ in}$ diameter soft steel rod carries a tensile load of $15{,}000\\text{ lbf}$. The elongation is $0.158\\text{ in}$. The modulus of elasticity is $2.9 \\times 10^7\\text{ psi}$. What is the total length of the rod?\u003c/p>","c":[["A","$239.08\\text{ in}$"],["B","$239.02\\text{ in}$"],["C","$240.02\\text{ in}$"],["D","$240.07\\text{ in}$"]],"a":"D","s":"\u003cp>From $\\delta = \\dfrac{PL}{AE}$ with $A = \\dfrac{\\pi}{4}(1)^2 = 0.7854\\text{ in}^2$:\u003c/p>\u003cp>$$L = \\frac{\\delta A E}{P} = \\frac{(0.158)(0.7854)(2.9 \\times 10^7)}{15{,}000} = 239.91\\text{ in}$$\u003c/p>\u003cp>The keyed option D is within 0.1% of this value.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($240.07\\text{ in}$)\u003c/p>"},{"t":"bearings","q":"\u003cp>A $200$ series double-row ball bearing is to carry a radial load of $1000\\text{ lbf}$ and a thrust load of $1500\\text{ lbf}$. The radial and thrust load factors are $0.63$ and $1.25$, respectively. The basic load rating is $2000\\text{ lbf}$. Calculate the rated life in revolutions.\u003c/p>","c":[["A","$400{,}000\\text{ rev}$"],["B","$600{,}000\\text{ rev}$"],["C","$500{,}000\\text{ rev}$"],["D","$700{,}000\\text{ rev}$"]],"a":"C","s":"\u003cp>Take $V = 1$ (inner ring rotating).\u003c/p>\u003col>\u003cli>Equivalent load: $$P = XF_r + YF_a = (0.63)(1000) + (1.25)(1500) = 2505\\text{ lbf}$$\u003c/li>\u003cli>Rated life (ball bearing, exponent $3$): $$L_{10} = \\left(\\frac{C}{P}\\right)^3(10^6) = \\left(\\frac{2000}{2505}\\right)^3(10^6) = 5.089 \\times 10^5\\text{ rev}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed $L_{10} \\approx 508{,}900\\text{ rev}$. The keyed option C ($500{,}000$) is about 1.8% off, and no option is within 1%.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C (keyed; computed $\\approx 508{,}900\\text{ rev}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A structural steel member $50\\text{ ft}$ long is used as a long column to support $75{,}000\\text{ lbf}$. Both ends ($C = 0.65$) are built-in, and there are no intermediate supports. A factor of safety of $2.5$ is used. What is the required moment of inertia?\u003c/p>","c":[["A","$96\\text{ in}^4$"],["B","$90\\text{ in}^4$"],["C","$87\\text{ in}^4$"],["D","$76\\text{ in}^4$"]],"a":"A","s":"\u003cp>Take $E = 30 \\times 10^6\\text{ psi}$ and treat $C$ as the effective-length factor.\u003c/p>\u003col>\u003cli>Effective length: $$L_e = CL = (0.65)(600) = 390\\text{ in}$$\u003c/li>\u003cli>Critical load: $$P_{cr} = (2.5)(75{,}000) = 187{,}500\\text{ lbf}$$\u003c/li>\u003cli>Euler's formula: $$I = \\frac{P_{cr} L_e^2}{\\pi^2 E} = \\frac{(187{,}500)(390)^2}{\\pi^2 (30 \\times 10^6)} = 96.3\\text{ in}^4$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($96\\text{ in}^4$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A piece of stock $6''$ long is $2''$ diameter at one end and is cut with a taper of $1/2''$ to the foot. The diameter of the smaller end will be:\u003c/p>","c":[["A","$1\\text{-}1/2''$"],["B","$1\\text{-}3/4''$"],["C","$1\\text{-}1/4''$"],["D","$2''$"]],"a":"B","s":"\u003col>\u003cli>Given: $L = 6\\text{ in.} = 0.5\\text{ ft}$, $D = 2\\text{ in.}$, and $\\text{TPF} = 0.5\\text{ in./ft}$.\u003c/li>\u003cli>Total taper over the $6\\text{ in.}$ length:\u003c/li>\u003c/ol>\u003cp>$$\\Delta D = \\text{TPF} \\times L_{\\text{ft}} = (0.5\\text{ in./ft})(0.5\\text{ ft}) = 0.25\\text{ in.} = \\frac{1}{4}\\text{ in.}$$\u003c/p>\u003col>\u003cli>Smaller end diameter:\u003c/li>\u003c/ol>\u003cp>$$d = D - \\Delta D = 2 - \\frac{1}{4} = 1\\frac{3}{4}\\text{ in.}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($1\\text{-}3/4''$)\u003c/p>"},{"t":"bearings","q":"\u003cp>Determine the approximate friction torque expected in a radial deep groove bearing under a radial load of $1960$. The bearing is series $302$ with bore of $0.5906\\text{ in.} - 0.5930\\text{ in.}$ Note: $f = 0.0015$\u003c/p>","c":[["A","$0.9870\\text{ in-lbf}$"],["B","$0.868\\text{ in-lbf}$"],["C","$0.7893\\text{ in-lbf}$"],["D","$0.8179\\text{ in-lbf}$"]],"a":"B","s":"\u003cp>Take the load as $1960\\text{ lbf}$ (consistent with the answer units) and use the lower bore limit $d = 0.5906\\text{ in}$:\u003c/p>\u003cp>$$T = \\frac{f W d}{2} = \\frac{(0.0015)(1960)(0.5906)}{2} = 0.8683\\text{ in-lbf}$$\u003c/p>\u003cp>Using $0.5930\\text{ in}$ gives $0.872\\text{ in-lbf}$, which still points to B.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($0.868\\text{ in-lbf}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Calculate the power required to drill a $20\\text{ mm}$ diameter hole in mild steel at a feed of $0.25\\text{ mm/rev}$ and at a drill speed of $300\\text{ rpm}$.\u003c/p>","c":[["A","$0.798\\text{ kW}$"],["B","$0.879\\text{ kW}$"],["C","$0.675\\text{ kW}$"],["D","$0.576\\text{ kW}$"]],"a":"B","s":"\u003col>\u003cli>Given: $D = 20\\text{ mm} = 2.0\\text{ cm}$, $f = 0.25\\text{ mm/rev} = 0.025\\text{ cm/rev}$, and $N = 300\\text{ rpm}$. For mild steel drilling, standard unit power is $P_u = 0.82\\text{ hp/(in.}^3\\text{/min)} \\approx 0.03731\\text{ kW/(cm}^3\\text{/min)}$.\u003c/li>\u003cli>Hole cross-sectional area:\u003c/li>\u003c/ol>\u003cp>$$A = \\frac{\\pi}{4} D^2 = \\frac{\\pi}{4}(2.0)^2 = \\pi \\approx 3.1416\\text{ cm}^2$$\u003c/p>\u003col>\u003cli>Material removal rate:\u003c/li>\u003c/ol>\u003cp>$$\\text{MRR} = A f N = (3.1416)(0.025)(300) \\approx 23.562\\text{ cm}^3\\text{/min}$$\u003c/p>\u003col>\u003cli>Drilling power:\u003c/li>\u003c/ol>\u003cp>$$P = P_u \\times \\text{MRR} = (0.03731)(23.562) \\approx 0.879\\text{ kW}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($0.879\\text{ kW}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A piece of stock $8''$ long is $4''$ diameter on one end and $1''$ diameter on the other end. The taper per foot is:\u003c/p>","c":[["A","$4''$"],["B","$4\\text{-}1/2''$"],["C","$4\\text{-}1/4''$"],["D","$4\\text{-}1/16''$"]],"a":"B","s":"\u003col>\u003cli>Given: $L = 8\\text{ in.}$, $D = 4\\text{ in.}$, and $d = 1\\text{ in.}$\u003c/li>\u003cli>Taper per inch:\u003c/li>\u003c/ol>\u003cp>$$\\text{TPI} = \\frac{D - d}{L} = \\frac{4 - 1}{8} = \\frac{3}{8}\\text{ in./in.}$$\u003c/p>\u003col>\u003cli>Taper per foot ($12\\text{ in./ft}$):\u003c/li>\u003c/ol>\u003cp>$$\\text{TPF} = \\text{TPI} \\times 12 = \\frac{3}{8} \\times 12 = 4.5\\text{ in./ft} = 4\\text{-}1/2\\text{ in.}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($4\\text{-}1/2''$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Determine the power required for milling a ~~mild steel~~ cast iron workpiece with a cutter of $80\\text{ mm}$ diameter having $9$ teeth and rotating at $120\\text{ rpm}$. The workpiece has a width of $60\\text{ mm}$. Depth of cut is $4\\text{ mm}$ and tooth load is $0.03\\text{ mm}$.\u003c/p>","c":[["A","$1.2\\text{ kW}$"],["B","$2.3\\text{ kW}$"],["C","$1.9\\text{ kW}$"],["D","$2.6\\text{ kW}$"]],"a":"A","s":"\u003col>\u003cli>Given: $D = 80\\text{ mm}$, $z = 9$ teeth, $N = 120\\text{ rpm}$, $w = 60\\text{ mm}$, $d = 4\\text{ mm}$, and $f_t = 0.03\\text{ mm/tooth}$.\u003c/li>\u003cli>Table feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f_t z N = (0.03)(9)(120) = 32.4\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Material removal rate:\u003c/li>\u003c/ol>\u003cp>$$\\text{MRR} = w d v_f = (60)(4)(32.4) = 7,776\\text{ mm}^3\\text{/min}$$\u003c/p>\u003col>\u003cli>Using specific cutting energy for cast iron ($u \\approx1.5\\text{ J/mm}^3)$:\u003c/li>\u003c/ol>\u003cp>$$P = u \\times \\text{MRR} \\approx (1.5)(7,776) \\approx 1166\\text{ W} \\approx 1.2\\text{ kW}$$\u003cbr>\u003cstrong>Answer:\u003c/strong> A ($1.2\\text{ kW}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Determine the machining time to drill a hole of $20\\text{ mm}$ diameter in a workpiece $25\\text{ mm}$ thick by a drill at a cutting speed of $30\\text{ m/min}$ with a feed of $0.2\\text{ mm/rev}$.\u003c/p>","c":[["A","$17.6\\text{ s}$"],["B","$14.5\\text{ s}$"],["C","$19.5\\text{ s}$"],["D","$22.9\\text{ s}$"]],"a":"C","s":"\u003col>\u003cli>Given: $D = 20\\text{ mm} = 0.020\\text{ m}$, $t = 25\\text{ mm}$, $V = 30\\text{ m/min}$, and $f = 0.2\\text{ mm/rev}$.\u003c/li>\u003cli>Spindle speed:\u003c/li>\u003c/ol>\u003cp>$$N = \\frac{V}{\\pi D} = \\frac{30}{\\pi (0.020)} \\approx 477.46\\text{ rpm}$$\u003c/p>\u003col>\u003cli>Feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f N = (0.2)(477.46) \\approx 95.493\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Including the standard $118^\\circ$ drill point allowance $A = 0.3D = 0.3(20) = 6\\text{ mm}$, total travel is $L = 25 + 6 = 31\\text{ mm}$:\u003c/li>\u003c/ol>\u003cp>$$t_m = \\frac{31\\text{ mm}}{95.493\\text{ mm/min}} \\times 60\\text{ s/min} \\approx 19.48\\text{ s}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($19.5\\text{ s}$)\u003c/p>"},{"t":"belts","q":"\u003cp>A motor shaft running at $700\\text{ rpm}$ is required to drive a machine shaft by means of an open belt drive. The pulley on motor shaft is of $320\\text{ mm}$ in diameter and that of machine shaft is $580\\text{ mm}$. If belt thickness is $3.5\\text{ mm}$, determine the speed of the machine shaft when there is NO slip.\u003c/p>","c":[["A","$396.2\\text{ rpm}$"],["B","$354.6\\text{ rpm}$"],["C","$302.5\\text{ rpm}$"],["D","$388.1\\text{ rpm}$"]],"a":"D","s":"\u003cp>Include the belt thickness in the effective diameters:\u003c/p>\u003cp>$$N_2 = N_1\\frac{d_1 + t}{d_2 + t} = 700\\left(\\frac{320 + 3.5}{580 + 3.5}\\right) = 388.1\\text{ rpm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($388.1\\text{ rpm}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Determine the time required to turn a brass component $50\\text{ mm}$ diameter and $100\\text{ mm}$ long at a cutting speed of $36\\text{ m/min}$. The feed is $0.4$ and only one cut is taken.\u003c/p>","c":[["A","$55\\text{ s}$"],["B","$75\\text{ s}$"],["C","$45\\text{ s}$"],["D","$65\\text{ s}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 50\\text{ mm} = 0.050\\text{ m}$, $L = 100\\text{ mm}$, $V = 36\\text{ m/min}$, and $f = 0.4\\text{ mm/rev}$.\u003c/li>\u003cli>Spindle speed:\u003c/li>\u003c/ol>\u003cp>$$N = \\frac{V}{\\pi D} = \\frac{36}{\\pi (0.050)} \\approx 229.18\\text{ rpm}$$\u003c/p>\u003col>\u003cli>Feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f N = (0.4)(229.18) \\approx 91.673\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Turning time:\u003c/li>\u003c/ol>\u003cp>$$t_m = \\frac{L}{v_f} = \\frac{100\\text{ mm}}{91.673\\text{ mm/min}} \\times 60\\text{ s/min} \\approx 65.45\\text{ s}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($65\\text{ s}$)\u003c/p>"},{"t":"shafts","q":"\u003cp>What power would a short shaft, $50\\text{ mm}$ in diameter, transmit at $400\\text{ rpm}$?\u003c/p>","c":[["A","$60\\text{ kW}$"],["B","$50\\text{ kW}$"],["C","$46\\text{ kW}$"],["D","$74\\text{ kW}$"]],"a":"A","s":"\u003cp>The allowable shear stress is not given. Assume $S_s = 8000\\text{ psi} \\approx 55.2\\text{ MPa}$:\u003c/p>\u003col>\u003cli>Torque capacity: $$T = \\frac{\\pi d^3 \\tau}{16} = \\frac{\\pi(0.05)^3(55.2 \\times 10^6)}{16} = 1355\\text{ N-m}$$\u003c/li>\u003cli>Power: $$P = T\\omega = (1355)\\frac{2\\pi(400)}{60} = 56.8\\text{ kW}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; The problem gives no allowable stress. With $55.2\\text{ MPa}$ the result is $\\approx 56.8\\text{ kW}$, and no option is within 1%. The keyed A ($60\\text{ kW}$) implies $\\tau \\approx 58\\text{ MPa}$.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A (keyed; computed $\\approx 56.8\\text{ kW}$ for $55.2\\text{ MPa}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A tool will cut for $4\\text{ hrs}$ before it needs sharpening. Determine the time charged to one cycle if it takes $12\\text{ minutes}$ to change the tool and tool can be sharpened $10$ times before it is discarded.\u003c/p>","c":[["A","$2.2\\text{ min}$"],["B","$3.3\\text{ min}$"],["C","$1.2\\text{ min}$"],["D","$4.4\\text{ min}$"]],"a":"C","s":"\u003col>\u003cli>Given: tool change time $t_c = 12\\text{ min}$ and number of sharpenings $n = 10$.\u003c/li>\u003cli>Time charged to one cycle:\u003c/li>\u003c/ol>\u003cp>$$t = \\frac{12\\text{ min}}{10} = 1.2\\text{ min}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($1.2\\text{ min}$)\u003c/p>"},{"t":"pressure-vessels","q":"\u003cp>Find the minimum thickness of a solid drawn pipe $230\\text{ mm}$ internal diameter if the stress in the material is not to exceed $24\\text{ MN/m}^2$ when the internal fluid pressure is $20\\text{ bar}$ ($20 \\times 10^5\\text{ N/m}^2$).\u003c/p>","c":[["A","$8.89\\text{ mm}$"],["B","$7.55\\text{ mm}$"],["C","$5.67\\text{ mm}$"],["D","$9.58\\text{ mm}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 230\\text{ mm}$, $\\sigma_t = 24\\text{ MN/m}^2 = 24\\text{ MPa}$, and $p = 20\\text{ bar} = 20 \\times 10^5\\text{ N/m}^2 = 2.0\\text{ MPa}$.\u003c/li>\u003cli>Thin-wall cylinder hoop stress formula ($\\sigma_t = \\frac{p D}{2 t}$):\u003c/li>\u003c/ol>\u003cp>$$t = \\frac{p D}{2 \\sigma_t} = \\frac{(2.0)(230)}{2(24)} = \\frac{460}{48} \\approx 9.58\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($9.58\\text{ mm}$)\u003c/p>"},{"t":"shafts","q":"\u003cp>Find the torsional deflection of a solid steel shaft $4\\text{ inches}$ in diameter and $48\\text{ inches}$ long, subjected to a twisting moment of $24{,}000\\text{ inch-pounds}$.\u003c/p>","c":[["A","$0.23\\text{ deg}$"],["B","$0.54\\text{ deg}$"],["C","$0.43\\text{ deg}$"],["D","$0.12\\text{ deg}$"]],"a":"A","s":"\u003cp>Take $G = 11.5 \\times 10^6\\text{ psi}$ for steel.\u003c/p>\u003col>\u003cli>Polar moment: $$J = \\frac{\\pi d^4}{32} = \\frac{\\pi(4)^4}{32} = 25.13\\text{ in}^4$$\u003c/li>\u003cli>Twist angle: $$\\theta = \\frac{TL}{JG} = \\frac{(24{,}000)(48)}{(25.13)(11.5 \\times 10^6)} = 3.986 \\times 10^{-3}\\text{ rad} = 0.228^\\circ$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($0.23^\\circ$)\u003c/p>"},{"t":"riveted-joints","q":"\u003cp>The shearing strength of a rivet is $150\\text{ N/mm}^2$. If the diameter of the rivet is doubled, then calculate its shearing strength.\u003c/p>","c":[["A","$200\\text{ N/mm}^2$"],["B","$600\\text{ N/mm}^2$"],["C","$950\\text{ N/mm}^2$"],["D","$300\\text{ N/mm}^2$"]],"a":"B","s":"\u003cp>The shear capacity of a rivet is $F = \\tau \\dfrac{\\pi}{4}d^2$, which is proportional to $d^2$. Doubling $d$ multiplies the capacity by $2^2 = 4$:\u003c/p>\u003cp>$$(150)(4) = 600$$\u003c/p>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Strictly, the material shear stress stays at $150\\text{ N/mm}^2$. Only the load capacity scales by 4. The keyed answer treats the quoted figure as a capacity measure.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($600\\text{ N/mm}^2$)\u003c/p>"},{"t":"theory-of-machines","q":"\u003cp>What is the angular speed of a watt's governor when its height is $25\\text{ cm}$?\u003c/p>","c":[["A","$10.4\\text{ rad/s}$"],["B","$6.26\\text{ rad/s}$"],["C","$2.5\\text{ rad/s}$"],["D","$20.5\\text{ rad/s}$"]],"a":"B","s":"\u003cp>For a Watt governor, $h = \\dfrac{g}{\\omega^2}$, with $g = 9.81\\text{ m/s}^2$:\u003c/p>\u003cp>$$\\omega = \\sqrt{\\frac{g}{h}} = \\sqrt{\\frac{9.81}{0.25}} = 6.264\\text{ rad/s}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($6.26\\text{ rad/s}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A $60\\text{ ton}$ car is to travel around a curve of radius $3,000\\text{ ft}$ at a speed of $60\\text{ mph}$. By how much must the outer rail be elevated in order that the reaction against the track may be perpendicular to the plane of the rails? The track is standard gage of $4'\\text{-}8\\frac{1}{2}''$.\u003c/p>","c":[["A","$3.45\\text{ in.}$"],["B","$2.33\\text{ in.}$"],["C","$4.53\\text{ in.}$"],["D","$6.34\\text{ in.}$"]],"a":"C","s":"\u003col>\u003cli>Given: $R = 3,000\\text{ ft}$, $v = 60\\text{ mph} = 88\\text{ ft/s}$, track gauge $G = 4\\text{ ft } 8.5\\text{ in.} = 56.5\\text{ in.}$, and $g = 32.174\\text{ ft/s}^2$.\u003c/li>\u003cli>Ideal banking angle:\u003c/li>\u003c/ol>\u003cp>$$\\tan\\theta = \\frac{v^2}{g R} = \\frac{88^2}{(32.174)(3,000)} \\approx 0.08023$$\u003c/p>\u003col>\u003cli>Outer rail superelevation ($\\sin\\theta \\approx \\tan\\theta$ for small angles):\u003c/li>\u003c/ol>\u003cp>$$e = G \\sin\\theta \\approx (56.5\\text{ in.})(0.08023) \\approx 4.53\\text{ in.}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($4.53\\text{ in.}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A brass tube $6\\text{ ft}$ long, with a $2.0\\text{ in}$ outside diameter, a $1.0\\text{ in}$ inside diameter, and a modulus of elasticity of $1.5 \\times 10^7\\text{ psi}$ is used as cantilever beam. When a concentrated load of $50\\text{ lbf}$ is applied at the free end, the tip deflection is found to be excessive. To reduce the deflection, it is suggested that a tight-fitting $1\\text{ in}$ outside diameter soft steel rod with modulus of elasticity of $2.9 \\times 10^7\\text{ psi}$ be inserted into the entire length of the brass tube. What is the moment of inertia of the brass tube annular cross section?\u003c/p>","c":[["A","$0.59\\text{ in}^4$"],["B","$0.23\\text{ in}^4$"],["C","$0.40\\text{ in}^4$"],["D","$0.70\\text{ in}^4$"]],"a":"D","s":"\u003cp>For an annulus:\u003c/p>\u003cp>$$I = \\frac{\\pi}{64}(D^4 - d^4) = \\frac{\\pi}{64}(2^4 - 1^4) = \\frac{15\\pi}{64} = 0.7363\\text{ in}^4$$\u003c/p>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed $I \\approx 0.7363\\text{ in}^4$. The keyed option D ($0.70\\text{ in}^4$) is about 4.9% off, and no option is within 1%.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D (keyed; computed $\\approx 0.7363\\text{ in}^4$)\u003c/p>"},{"t":"bearings","q":"\u003cp>A flat end foot step bearing supports a vertical shaft of $150\\text{ mm}$ diameter rotating at $12\\text{ rad/s}$. The shaft carries a vertical load of $20\\text{ kN}$. Assuming uniform pressure distribution and coefficient of friction equal to $0.05$, the power lost in friction is:\u003c/p>","c":[["A","$600\\text{ W}$"],["B","$750\\text{ W}$"],["C","$800\\text{ W}$"],["D","$450\\text{ W}$"]],"a":"A","s":"\u003col>\u003cli>Friction torque, uniform pressure: $$T = \\frac{2}{3}\\mu W R = \\frac{2}{3}(0.05)(20{,}000)(0.075) = 50\\text{ N-m}$$\u003c/li>\u003cli>Power lost: $$P = T\\omega = (50)(12) = 600\\text{ W}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($600\\text{ W}$)\u003c/p>"},{"t":"bearings","q":"\u003cp>A $2\\frac{7}{16}\\text{ in.}$ journal bearing, $4\\text{ in.}$ long supports a load of $500\\text{ lbs}$ at $600\\text{ rpm}$. If the room temperature is $75^\\circ\\text{F}$, what viscosity of oil should be used to limit the bearing surface temperature to $140^\\circ\\text{F}$? Assume no artificial cooling.\u003c/p>","c":[["A","$10.45\\text{ centipoise}$"],["B","$13.45\\text{ centipoise}$"],["C","$11.45\\text{ centipoise}$"],["D","$12.45\\text{ centipoise}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 2\\frac{7}{16}\\text{ in.} = 2.4375\\text{ in.}$, $L = 4\\text{ in.}$, $W = 500\\text{ lbf}$, $N = 600\\text{ rpm}$, $t_a = 75^\\circ\\text{F}$, $t_b = 140^\\circ\\text{F}$ ($\\Delta t = 140 - 75 = 65^\\circ\\text{F}$), and standard diametral clearance ratio $\\frac{D}{c} = 1,000$.\u003c/li>\u003cli>Projected bearing pressure:\u003c/li>\u003c/ol>\u003cp>$$p = \\frac{W}{L D} = \\frac{500}{(4)(2.4375)} \\approx 51.282\\text{ psi}$$\u003c/p>\u003col>\u003cli>Under still-air thermal equilibrium ($H_d = H_f$), equate heat dissipation to friction work:\u003c/li>\u003c/ol>\u003cp>$$\\frac{(\\Delta t + 33)^2}{55} L D = f W \\left(\\frac{\\pi D N}{12}\\right)$$\u003cbr>$$f = \\frac{(65 + 33)^2 (4)}{55 (500)\\left(\\frac{\\pi \\times 600}{12}\\right)} = \\frac{38,416}{4,319,689.9} \\approx 0.008893$$\u003c/p>\u003col>\u003cli>Solve for absolute oil viscosity $Z$ using McKee's equation ($k = 0.002$ for $L/D = 1.64$):\u003c/li>\u003c/ol>\u003cp>$$f = 473 \\times 10^{-10} \\left(\\frac{Z N}{p}\\right)\\left(\\frac{D}{c}\\right) + 0.002$$\u003cbr>$$0.008893 = 473 \\times 10^{-10} \\left(\\frac{Z (600)}{51.282}\\right)(1,000) + 0.002$$\u003cbr>$$Z = \\frac{(0.006893)(51.282)}{(473 \\times 10^{-7})(600)} \\approx 12.46\\text{ centipoise}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($12.45\\text{ centipoise}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A lead hammer weighs $10\\text{ lbf}$. In one swing of the hammer, the nail is driven $0.6\\text{ inches}$ into a wood block. The velocity of the hammer's head at impact is $18\\text{ ft/sec}$. What is the average resistance of the wood block?\u003c/p>","c":[["A","$1010\\text{ lbf}$"],["B","$1800\\text{ lbf}$"],["C","$2010\\text{ lbf}$"],["D","$3600\\text{ lbf}$"]],"a":"A","s":"\u003col>\u003cli>Given: $W = 10\\text{ lbf}$, $s = 0.6\\text{ in.} = 0.05\\text{ ft}$, $v = 18\\text{ ft/s}$, and $g = 32.174\\text{ ft/s}^2$.\u003c/li>\u003cli>Applying the work-energy theorem ($R s = \\frac{W v^2}{2 g}$):\u003c/li>\u003c/ol>\u003cp>$$R = \\frac{W v^2}{2 g s} = \\frac{(10)(18)^2}{2(32.174)(0.05)} \\approx 1,007\\text{ lbf}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($1010\\text{ lbf}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A square steel bar $50\\text{ mm}$ on a side and $1\\text{ m}$ long is subject to an axial tensile force of $250\\text{ kN}$. Determine the decrease in the lateral dimension due to this load. Consider $E = 200\\text{ GN/m}^2$ and Poisson's ratio of $0.3$.\u003c/p>","c":[["A","$5.5 \\times 10^{-3}\\text{ mm}$"],["B","$4.5 \\times 10^{-3}\\text{ mm}$"],["C","$7.5 \\times 10^{-3}\\text{ mm}$"],["D","$6.5 \\times 10^{-3}\\text{ mm}$"]],"a":"C","s":"\u003col>\u003cli>Given: $b = 50\\text{ mm} = 0.050\\text{ m}$, $P = 250\\text{ kN} = 250,000\\text{ N}$, $E = 200\\text{ GN/m}^2 = 200 \\times 10^9\\text{ Pa}$, and $\\nu = 0.3$.\u003c/li>\u003cli>Axial stress and strain:\u003c/li>\u003c/ol>\u003cp>$$\\sigma = \\frac{P}{b^2} = \\frac{250,000}{(0.050)^2} = 100\\text{ MPa}, \\qquad \\epsilon_x = \\frac{\\sigma}{E} = \\frac{100 \\times 10^6}{200 \\times 10^9} = 5 \\times 10^{-4}$$\u003c/p>\u003col>\u003cli>Decrease in lateral dimension:\u003c/li>\u003c/ol>\u003cp>$$\\Delta b = \\nu \\epsilon_x b = (0.3)(5 \\times 10^{-4})(50\\text{ mm}) = 7.5 \\times 10^{-3}\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($7.5 \\times 10^{-3}\\text{ mm}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A brass tube $6\\text{ ft}$ long, with a $2.0\\text{ in}$ outside diameter, a $1.0\\text{ in}$ inside diameter, and a modulus of elasticity of $1.5 \\times 10^7\\text{ psi}$ is used as cantilever beam. When a concentrated load of $50\\text{ lbf}$ is applied at the free end, the tip deflection is found to be excessive. To reduce the deflection, it is suggested that a tight-fitting $1\\text{ in}$ outside diameter soft steel rod with modulus of elasticity of $2.9 \\times 10^7\\text{ psi}$ be inserted into the entire length of the brass tube. What is the total $EI$ of these composite materials?\u003c/p>","c":[["A","$3.6 \\times 10^7\\text{ lbf-in}^2$"],["B","$2.5 \\times 10^7\\text{ lbf-in}^2$"],["C","$2.4 \\times 10^7\\text{ lbf-in}^2$"],["D","$1.2 \\times 10^7\\text{ lbf-in}^2$"]],"a":"D","s":"\u003col>\u003cli>Brass: $$E_b I_b = (1.5 \\times 10^7)(0.7363) = 1.1045 \\times 10^7\\text{ lbf-in}^2$$\u003c/li>\u003cli>Steel rod: $$E_s I_s = (2.9 \\times 10^7)(0.04909) = 1.424 \\times 10^6\\text{ lbf-in}^2$$\u003c/li>\u003cli>Total: $$EI = 1.1045 \\times 10^7 + 1.424 \\times 10^6 = 1.247 \\times 10^7\\text{ lbf-in}^2$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed $EI \\approx 1.247 \\times 10^7\\text{ lbf-in}^2$. The keyed option D ($1.2 \\times 10^7$) is about 3.9% off, and no option is within 1%.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D (keyed; computed $\\approx 1.247 \\times 10^7\\text{ lbf-in}^2$)\u003c/p>"},{"t":"power-screws","q":"\u003cp>A double thread ACME screw driven by a motor at $400\\text{ rpm}$ raises the attached load of $900\\text{ kg}$ at a speed of $10\\text{ m/min}$. The screw has a pitch diameter of $36\\text{ mm}$; the coefficient of friction on threads is $0.15$. The friction torque on the thrust bearing of the motor is taken as $20\\%$ of the total input. Determine the lead angle.\u003c/p>","c":[["A","$12.465^\\circ$"],["B","$15.462^\\circ$"],["C","$14.265^\\circ$"],["D","$16.452^\\circ$"]],"a":"A","s":"\u003cp>The lead angle depends only on the lead and the pitch diameter.\u003c/p>\u003col>\u003cli>Lead: $$L = \\frac{v}{N} = \\frac{10{,}000\\text{ mm/min}}{400\\text{ rpm}} = 25\\text{ mm}$$\u003c/li>\u003cli>Lead angle: $$\\tan\\lambda = \\frac{L}{\\pi d_p} = \\frac{25}{\\pi(36)} = 0.2210 \\Rightarrow \\lambda = 12.465^\\circ$$\u003c/li>\u003c/ol>\u003cp>The friction data are not needed for the lead angle.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($12.465^\\circ$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A cantilever beam is $6\\text{ ft}$ in length. The cross section is $6\\text{ in}$ wide by $4\\text{ in}$ high. The modulus of elasticity is $1.5 \\times 10^6\\text{ psi}$. What is the moment of inertia of the cross section of the beam?\u003c/p>","c":[["A","$64\\text{ in}^4$"],["B","$32\\text{ in}^4$"],["C","$16\\text{ in}^4$"],["D","$12\\text{ in}^4$"]],"a":"B","s":"\u003cp>Bending occurs about the horizontal axis, so $h = 4\\text{ in}$:\u003c/p>\u003cp>$$I = \\frac{b h^3}{12} = \\frac{(6)(4)^3}{12} = 32\\text{ in}^4$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($32\\text{ in}^4$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>Calculate the Poisson's ratio of a bar that is $5.0\\text{ cm}$ in diameter subjected to a load of $100\\text{ kN}$. The measured extension on the gauge length of $25\\text{ cm}$ is $0.12\\text{ mm}$ and the change in diameter is $0.0040\\text{ mm}$.\u003c/p>","c":[["A","$-0.187$"],["B","$-0.119$"],["C","$-0.166$"],["D","$-0.154$"]],"a":"C","s":"\u003col>\u003cli>Axial strain: $$\\varepsilon_a = \\frac{0.12}{250} = 4.8 \\times 10^{-4}$$\u003c/li>\u003cli>Lateral strain: $$\\varepsilon_l = \\frac{-0.0040}{50} = -8.0 \\times 10^{-5}$$\u003c/li>\u003cli>Ratio, with the sign convention used in the options: $$\\frac{\\varepsilon_l}{\\varepsilon_a} = \\frac{-8.0 \\times 10^{-5}}{4.8 \\times 10^{-4}} = -0.1667$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($-0.166$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Calculate the power of electric motor for a drilling machine to drill a hole $15\\text{ mm}$ diameter in cast iron workpiece at $450\\text{ rpm}$ and $0.2\\text{ mm}$ feed. The specific power is $0.03\\text{ kW}$ and efficiency of motor is $80\\%$.\u003c/p>","c":[["A","$0.6\\text{ kW}$"],["B","$0.9\\text{ kW}$"],["C","$0.7\\text{ kW}$"],["D","$0.4\\text{ kW}$"]],"a":"A","s":"\u003col>\u003cli>Given: $D = 15\\text{ mm} = 1.5\\text{ cm}$, $N = 450\\text{ rpm}$, $f = 0.2\\text{ mm/rev} = 0.02\\text{ cm/rev}$, specific power $u = 0.03\\text{ kW/(cm}^3\\text{/min)}$, and $\\eta = 0.80$.\u003c/li>\u003cli>Material removal rate:\u003c/li>\u003c/ol>\u003cp>$$\\text{MRR} = \\frac{\\pi}{4} D^2 f N = \\frac{\\pi}{4}(1.5)^2 (0.02)(450) \\approx 15.904\\text{ cm}^3\\text{/min}$$\u003c/p>\u003col>\u003cli>Cutting power:\u003c/li>\u003c/ol>\u003cp>$$P_{\\text{cut}} = u \\times \\text{MRR} = (0.03)(15.904) \\approx 0.4771\\text{ kW}$$\u003c/p>\u003col>\u003cli>Required motor power:\u003c/li>\u003c/ol>\u003cp>$$P_{\\text{motor}} = \\frac{P_{\\text{cut}}}{\\eta} = \\frac{0.4771}{0.80} \\approx 0.596\\text{ kW}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($0.6\\text{ kW}$)\u003c/p>"},{"t":"clutches","q":"\u003cp>A single plate disc clutch, both sides effective, has outer and inner radii as $250\\text{ mm}$ and $150\\text{ mm}$. The maximum intensity of pressure at any point in the contact surface is not to exceed $0.1\\text{ N/mm}^2$. If the coefficient of friction is $0.22$, find the POWER transmitted by the clutch at a speed of $3{,}000\\text{ rpm}$. Note: Assume UNIFORM PRESSURE.\u003c/p>","c":[["A","$145.6\\text{ kW}$"],["B","$354\\text{ kW}$"],["C","$296.1\\text{ kW}$"],["D","$45\\text{ kW}$"]],"a":"B","s":"\u003col>\u003cli>Axial force: $$W = p\\pi(R^2 - r^2) = (0.1)\\pi(250^2 - 150^2) = 12{,}566\\text{ N}$$\u003c/li>\u003cli>Torque per friction surface, uniform pressure: $$T_1 = \\frac{2}{3}\\mu W\\frac{R^3 - r^3}{R^2 - r^2} = \\frac{2}{3}(0.22)(12{,}566)\\frac{250^3 - 150^3}{250^2 - 150^2} = 564{,}440\\text{ N-mm}$$\u003c/li>\u003cli>Both sides effective: $$T = 2T_1 = 1128.9\\text{ N-m}$$\u003c/li>\u003cli>Power: $$P = T\\omega = (1128.9)\\frac{2\\pi(3000)}{60} = 354{,}650\\text{ W} = 354.7\\text{ kW}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($354\\text{ kW}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A brass tube $6\\text{ ft}$ long, with a $2.0\\text{ in}$ outside diameter, a $1.0\\text{ in}$ inside diameter, and a modulus of elasticity of $1.5 \\times 10^7\\text{ psi}$ is used as a cantilever beam. When a concentrated load of $50\\text{ lbf}$ is applied at the free end, the tip deflection is found to be excessive. To reduce the deflection, it is suggested that a tight-fitting $1\\text{ in}$ outside diameter soft steel rod with modulus of elasticity of $2.9 \\times 10^7\\text{ psi}$ be inserted into the entire length of the brass tube. What is the moment of inertia of the steel rod inserted in the cross section?\u003c/p>","c":[["A","$0.019\\text{ in}^4$"],["B","$0.043\\text{ in}^4$"],["C","$0.020\\text{ in}^4$"],["D","$0.050\\text{ in}^4$"]],"a":"D","s":"\u003cp>For a solid circular rod:\u003c/p>\u003cp>$$I = \\frac{\\pi d^4}{64} = \\frac{\\pi (1)^4}{64} = 0.04909\\text{ in}^4$$\u003c/p>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed $I \\approx 0.04909\\text{ in}^4$. The keyed option D ($0.050\\text{ in}^4$) is about 1.8% off, and no option is within 1%.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D (keyed; computed $\\approx 0.0491\\text{ in}^4$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A machine member is subjected to the following stresses $\\sigma_x = 120\\text{ MPa}$, $\\tau_{xy} = 20\\text{ MPa}$. Find the equivalent stress as per Von-Mises theory.\u003c/p>","c":[["A","$125\\text{ MPa}$"],["B","$130\\text{ MPa}$"],["C","$160\\text{ MPa}$"],["D","$190\\text{ MPa}$"]],"a":"A","s":"\u003cp>$$\\sigma_e = \\sqrt{\\sigma_x^2 + 3\\tau_{xy}^2} = \\sqrt{120^2 + 3(20)^2} = \\sqrt{15{,}600} = 124.9\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($125\\text{ MPa}$)\u003c/p>"},{"t":"springs","q":"\u003cp>A spring with $12$ active coils and a spring index of $9$ supports a static load of $50\\text{ lbf}$ with a deflection of $0.5\\text{ in}$. The shear modulus of the spring material is $1.2 \\times 10^7\\text{ psi}$. What is the theoretical wire diameter?\u003c/p>","c":[["A","$0.58\\text{ in}$"],["B","$0.69\\text{ in}$"],["C","$0.63\\text{ in}$"],["D","$0.74\\text{ in}$"]],"a":"A","s":"\u003cp>With $D = 9d$, the deflection becomes:\u003c/p>\u003cp>$$\\delta = \\frac{8FD^3 N}{Gd^4} = \\frac{8F(9)^3 N}{Gd}$$\u003cbr>$$d = \\frac{8(729)(50)(12)}{(1.2 \\times 10^7)(0.5)} = 0.5832\\text{ in}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($0.58\\text{ in}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A steel cylinder $12\\text{ inches}$ outside diameter and a wall thickness of $1\\text{ inch}$ is filled with concrete and used as a pier to support an axial load in compression. If the allowable stresses are $40,000\\text{ psi}$ for steel and $3,500\\text{ psi}$ for concrete and the Young's modulus for the steel is $30 \\times 10^6\\text{ psi}$ and for the concrete is $28 \\times 10^5\\text{ psi}$, what is the allowable load on the pier? (Assume both materials have linear relationship between stress and strain.)\u003c/p>","c":[["A","$1,370,000\\text{ lb}$"],["B","$1,270,000\\text{ lb}$"],["C","$1,470,000\\text{ lb}$"],["D","$1,570,000\\text{ lb}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D_o = 12\\text{ in.}$, $t = 1\\text{ in.}$, $D_i = 12 - 2(1) = 10\\text{ in.}$, $\\sigma_{s,\\text{allow}} = 40,000\\text{ psi}$, $\\sigma_{c,\\text{allow}} = 3,500\\text{ psi}$, $E_s = 30 \\times 10^6\\text{ psi}$, and $E_c = 2.8 \\times 10^6\\text{ psi}$.\u003c/li>\u003cli>Cross-sectional areas:\u003c/li>\u003c/ol>\u003cp>$$A_s = \\frac{\\pi}{4}(12^2 - 10^2) = 11\\pi \\approx 34.558\\text{ in.}^2, \\qquad A_c = \\frac{\\pi}{4}(10^2) = 25\\pi \\approx 78.540\\text{ in.}^2$$\u003c/p>\u003col>\u003cli>Strain compatibility ($\\epsilon_s = \\epsilon_c \\implies \\sigma_s = \\frac{E_s}{E_c}\\sigma_c$):\u003c/li>\u003c/ol>\u003cp>$$\\sigma_s = \\left(\\frac{30 \\times 10^6}{2.8 \\times 10^6}\\right)\\sigma_c = \\frac{150}{14}\\sigma_c$$\u003c/p>\u003col>\u003cli>When concrete reaches $\\sigma_c = 3,500\\text{ psi}$, $\\sigma_s = \\frac{150}{14}(3,500) = 37,500\\text{ psi} \\le 40,000\\text{ psi}$, so concrete governs.\u003c/li>\u003cli>Total allowable axial load:\u003c/li>\u003c/ol>\u003cp>$$P_{\\text{allow}} = \\sigma_s A_s + \\sigma_c A_c = (37,500)(34.558) + (3,500)(78.540) \\approx 1,570,796\\text{ lb}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($1,570,000\\text{ lb}$)\u003c/p>"},{"t":"material-engineering","q":"\u003cp>If the weight of $6''$ diameter by $48''$ long SAE 1030 shafting is $174.5\\text{ kg}$, then what will be the weight of chromium SAE 51416 of same size?\u003c/p>","c":[["A","$305.5\\text{ lbs}$"],["B","$426.4\\text{ lbs}$"],["C","$384.6\\text{ lbs}$"],["D","$465.1\\text{ lbs}$"]],"a":"C","s":"\u003col>\u003cli>Carbon steels (SAE 1030) and chromium stainless steels (SAE 51416) have practically identical densities ($\\rho \\approx 0.283\\text{ lb/in.}^3$), so a shaft of identical dimensions has the same weight.\u003c/li>\u003cli>Convert $174.5\\text{ kg}$ to pounds ($1\\text{ kg} = 2.20462\\text{ lbs}$):\u003c/li>\u003c/ol>\u003cp>$$W = 174.5\\text{ kg} \\times 2.20462\\text{ lbs/kg} \\approx 384.7\\text{ lbs}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($384.6\\text{ lbs}$)\u003c/p>"},{"t":"pressure-vessels","q":"\u003cp>A $60\\text{ inches}$ diameter steel pipe, $3/8\\text{ inch}$ thick, carries water under a pressure head of $550\\text{ feet}$. Determine the hoop stress in the steel.\u003c/p>","c":[["A","$18040\\text{ psi}$"],["B","$17040\\text{ psi}$"],["C","$19040\\text{ psi}$"],["D","$16040\\text{ psi}$"]],"a":"C","s":"\u003col>\u003cli>Given: $D = 60\\text{ in.}$, $t = 3/8\\text{ in.} = 0.375\\text{ in.}$, $h = 550\\text{ ft}$, and $\\gamma_w = 62.4\\text{ lbf/ft}^3$.\u003c/li>\u003cli>Internal gauge pressure:\u003c/li>\u003c/ol>\u003cp>$$p = \\frac{\\gamma_w h}{144} = \\frac{(62.4)(550)}{144} \\approx 238.33\\text{ psi}$$\u003c/p>\u003col>\u003cli>Hoop stress:\u003c/li>\u003c/ol>\u003cp>$$\\sigma_t = \\frac{p D}{2 t} = \\frac{(238.33)(60)}{2(0.375)} \\approx 19,067\\text{ psi}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($19040\\text{ psi}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>The circumference of a regulating wheel on a centerless grinder is $300\\text{ mm}$ and its rpm is $400$. Determine the angle of regulating wheel to achieve a through feed of $840\\text{ cm}$ per minute.\u003c/p>","c":[["A","$3\\text{ deg}$"],["B","$5\\text{ deg}$"],["C","$4\\text{ deg}$"],["D","$6\\text{ deg}$"]],"a":"C","s":"\u003col>\u003cli>Given: circumference $C = \\pi D = 300\\text{ mm} = 30\\text{ cm}$, $N = 400\\text{ rpm}$, and through-feed rate $f = 840\\text{ cm/min}$.\u003c/li>\u003cli>In centerless grinding, the through-feed velocity is $f = \\pi D N \\sin\\alpha$:\u003c/li>\u003c/ol>\u003cp>$$\\sin\\alpha = \\frac{f}{C N} = \\frac{840}{(30)(400)} = \\frac{840}{12,000} = 0.07$$\u003c/p>\u003col>\u003cli>Regulating wheel inclination angle:\u003c/li>\u003c/ol>\u003cp>$$\\alpha = \\arcsin(0.07) \\approx 4.01^\\circ$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($4\\text{ deg}$)\u003c/p>"},{"t":"bolts-and-screws","q":"\u003cp>A bolt is preloaded with a force of $500{,}000\\text{ lbf}$. The bolt has a cross-sectional area of $1\\text{ in}^2$, a spring constant of $10 \\times 10^6\\text{ lbf/in}$, and a modulus of elasticity of $20 \\times 10^6\\text{ lbf/in}^2$. Calculate the elongation of the bolt as a percentage of the original length.\u003c/p>","c":[["A","$1.0\\%$"],["B","$1.7\\%$"],["C","$1.5\\%$"],["D","$2.5\\%$"]],"a":"D","s":"\u003col>\u003cli>Elongation: $$\\delta = \\frac{F}{k} = \\frac{500{,}000}{10 \\times 10^6} = 0.05\\text{ in}$$\u003c/li>\u003cli>Original length from $k = AE/L$: $$L = \\frac{AE}{k} = \\frac{(1)(20 \\times 10^6)}{10 \\times 10^6} = 2\\text{ in}$$\u003c/li>\u003cli>Percentage: $$\\frac{\\delta}{L} = \\frac{0.05}{2} = 2.5\\%$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($2.5\\%$)\u003c/p>"},{"t":"theory-of-machines","q":"\u003cp>Six pulleys are arranged such that three pulleys in the upper block and three pulleys in lower block. It was found that a load of $1{,}400\\text{ N}$ was raised by effort of $270\\text{ N}$. Calculate the efficiency.\u003c/p>","c":[["A","$86.4\\ \\%$"],["B","$76.7\\ \\%$"],["C","$87.2\\ \\%$"],["D","$89.6\\ \\%$"]],"a":"A","s":"\u003col>\u003cli>Velocity ratio $= 6$ (six supporting rope segments).\u003c/li>\u003cli>Mechanical advantage: $$MA = \\frac{1400}{270} = 5.185$$\u003c/li>\u003cli>Efficiency: $$\\eta = \\frac{MA}{VR} = \\frac{5.185}{6} = 0.864 = 86.4\\%$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($86.4\\%$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A straight length of copper steam pipe $450\\text{ mm}$ long connects two components. Find the stress in the pipe if heated through $140^\\circ\\text{C}$ and the expansion is restricted to $0.8\\text{ mm}$, taking the values: Coefficient of linear expansion $= 17 \\times 10^{-6}\\text{ per }^\\circ\\text{C}$, Modulus of elasticity $= 103\\text{ GN/m}^2$.\u003c/p>","c":[["A","$62.03\\text{ MPa}$"],["B","$56.35\\text{ MPa}$"],["C","$63.02\\text{ MPa}$"],["D","$35.65\\text{ MPa}$"]],"a":"A","s":"\u003col>\u003cli>Given: $L = 450\\text{ mm}$, $\\Delta T = 140^\\circ\\text{C}$, $\\delta_{\\text{allowed}} = 0.8\\text{ mm}$, $\\alpha = 17 \\times 10^{-6}\\text{ }^\\circ\\text{C}^{-1}$, and $E = 103\\text{ GN/m}^2 = 103,000\\text{ MPa}$.\u003c/li>\u003cli>Free thermal expansion:\u003c/li>\u003c/ol>\u003cp>$$\\delta_{\\text{free}} = \\alpha L \\Delta T = (17 \\times 10^{-6})(450)(140) = 1.071\\text{ mm}$$\u003c/p>\u003col>\u003cli>Restricted expansion:\u003c/li>\u003c/ol>\u003cp>$$\\delta_{\\text{restrained}} = \\delta_{\\text{free}} - \\delta_{\\text{allowed}} = 1.071 - 0.8 = 0.271\\text{ mm}$$\u003c/p>\u003col>\u003cli>Induced compressive stress:\u003c/li>\u003c/ol>\u003cp>$$\\sigma = E \\frac{\\delta_{\\text{restrained}}}{L} = (103,000\\text{ MPa})\\left(\\frac{0.271}{450}\\right) \\approx 62.03\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($62.03\\text{ MPa}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A rod with circular cross section is used to replace a rod with a solid square cross section with side length $x$. The section modulus of the circular cross section must be at least $10$ times that of the square shaped cross section. What is the radius of the cross section?\u003c/p>","c":[["A","$0.748/x$"],["B","$1.28x$"],["C","$7.29x^2$"],["D","$16.85/x^2$"]],"a":"B","s":"\u003col>\u003cli>Square section: $$S_{sq} = \\frac{x^3}{6}$$\u003c/li>\u003cli>Circular section: $$S_c = \\frac{\\pi r^3}{4}$$\u003c/li>\u003cli>Require $S_c = 10 S_{sq}$: $$\\frac{\\pi r^3}{4} = \\frac{10x^3}{6} \\Rightarrow r^3 = \\frac{40x^3}{6\\pi} = 2.122x^3$$\u003c/li>\u003cli>Radius: $$r = 1.285x$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($1.28x$)\u003c/p>"},{"t":"springs","q":"\u003cp>A spring with $12$ active coils and a spring index of $9$ supports a static load of $50\\text{ lbf}$ with a deflection of $0.5\\text{ in}$. The shear modulus of the spring material is $1.2 \\times 10^7\\text{ psi}$. What is the mean spring diameter?\u003c/p>","c":[["A","$5.2\\text{ in}$"],["B","$6.4\\text{ in}$"],["C","$7.1\\text{ in.}$"],["D","$7.9\\text{ in}$"]],"a":"A","s":"\u003cp>From the previous problem, $d = 0.5832\\text{ in}$. The mean coil diameter is:\u003c/p>\u003cp>$$D = Cd = (9)(0.5832) = 5.249\\text{ in}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($5.2\\text{ in}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>The efficiency of a set of chain driven differential pulley blocks is $35\\%$ when lifting a load of $1.89\\text{ kN}$. If the large and small pulleys of the compound sheave have $27$ teeth and 24 teeth respectively, find the effort required to lift this load.\u003c/p>","c":[["A","$300\\text{ N}$"],["B","$200\\text{ N}$"],["C","$400\\text{ N}$"],["D","$500\\text{ N}$"]],"a":"A","s":"\u003col>\u003cli>Given: $\\eta = 0.35$, $W = 1.89\\text{ kN} = 1,890\\text{ N}$, large sheave teeth $N_1 = 27$, small sheave teeth $N_2 = 24$. \u003c/li>\u003cli>For a differential pulley block, $\\text{VR} = \\frac{2 N_1}{N_1 - N_2}$ and $P = \\frac{W}{\\eta \\times \\text{VR}}$.\u003c/li>\u003cli>For velocity ratio\u003c/li>\u003c/ol>\u003cp>$$\\text{VR} = \\frac{2(27)}{27 - 24} = 18 \\implies P = \\frac{1,890}{(0.35)(18)} = 300\\text{ N}$$\u003cbr>\u003cstrong>Answer:\u003c/strong> A ($300\\text{ N}$)\u003c/p>"},{"t":"bearings","q":"\u003cp>A $200$ series double-row, deep-row bearing has a basic load rating of $2000\\text{ lbf}$ and a permissible equivalent load of $1820\\text{ lbf}$. Calculate the equivalent load factor.\u003c/p>","c":[["A","$1.1$"],["B","$2.1$"],["C","$1.3$"],["D","$2.2$"]],"a":"A","s":"\u003cp>The load factor is the ratio of the basic load rating to the equivalent load:\u003c/p>\u003cp>$$\\text{factor} = \\frac{C}{P} = \\frac{2000}{1820} = 1.099$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($1.1$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A distance from A to B was measured to be $5,368.25\\text{ ft}$ with steel tape. The temperature during this time was $22^\\circ\\text{F}$. The tape was a standard $100.00$ at $68^\\circ\\text{F}$. If the coefficient of expansion is $0.0000065$, what is the true distance between A and B?\u003c/p>","c":[["A","$5367.65\\text{ ft}$"],["B","$5369.65\\text{ ft}$"],["C","$5368.65\\text{ ft}$"],["D","$5366.65\\text{ ft}$"]],"a":"D","s":"\u003col>\u003cli>Given: $L_m = 5,368.25\\text{ ft}$, $T = 22^\\circ\\text{F}$, $T_0 = 68^\\circ\\text{F}$, and $\\alpha = 6.5 \\times 10^{-6}\\text{ }^\\circ\\text{F}^{-1}$.\u003c/li>\u003cli>Temperature correction:\u003c/li>\u003c/ol>\u003cp>$$C_T = \\alpha L_m (T - T_0) = (6.5 \\times 10^{-6})(5,368.25)(22 - 68) \\approx -1.605\\text{ ft}$$\u003c/p>\u003col>\u003cli>True distance:\u003c/li>\u003c/ol>\u003cp>$$L_{\\text{true}} = L_m + C_T = 5,368.25 - 1.605 \\approx 5,366.65\\text{ ft}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($5366.65\\text{ ft}$)\u003c/p>"},{"t":"pressure-vessels","q":"\u003cp>The shell plates of a boiler $4.5\\text{ m}$ diameter are $42\\text{ mm}$ thick and the tensile strength of the material is $495\\text{ MN/m}^2$. The efficiency of the longitudinal seams is $85\\%$ and that of the circumferential seams $85\\%$. Find the working pressure allowing a factor of safety of $5$.\u003c/p>","c":[["A","$2.66\\text{ MPa}$"],["B","$1.57\\text{ MPa}$"],["C","$1.66\\text{ MPa}$"],["D","$3.14\\text{ MPa}$"]],"a":"B","s":"\u003col>\u003cli>Given: $D = 4.5\\text{ m} = 4,500\\text{ mm}$, $t = 42\\text{ mm}$, $\\sigma_u = 495\\text{ MN/m}^2 = 495\\text{ MPa}$, $\\eta_L = 0.85$, and $\\text{FS} = 5$.\u003c/li>\u003cli>Allowable working stress:\u003c/li>\u003c/ol>\u003cp>$$\\sigma_{\\text{allow}} = \\frac{\\sigma_u}{\\text{FS}} = \\frac{495}{5} = 99\\text{ MPa}$$\u003c/p>\u003col>\u003cli>Maximum allowable internal working pressure (governed by the longitudinal seam):\u003c/li>\u003c/ol>\u003cp>$$p = \\frac{2 t \\sigma_{\\text{allow}} \\eta_L}{D} = \\frac{2(42)(99)(0.85)}{4,500} \\approx 1.571\\text{ MPa}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($1.57\\text{ MPa}$)\u003c/p>"},{"t":"shafts","q":"\u003cp>What would be the diameter of the shaft to transmit $10$ horsepower if the shaft is to make $150$ revolutions per minute?\u003c/p>","c":[["A","$1\\ 9/16\\text{ in.}$"],["B","$2\\ \\tfrac{1}{4}\\text{ in}$"],["C","$1\\ 3/8$"],["D","$1\\ 1/8$"]],"a":"A","s":"\u003cp>The allowable shear stress is not given. Assume the code value $S_s = 8000\\text{ psi}$:\u003c/p>\u003col>\u003cli>Torque: $$T = \\frac{63{,}025(10)}{150} = 4201.7\\text{ in-lbf}$$\u003c/li>\u003cli>Diameter: $$d = \\left(\\frac{16T}{\\pi S_s}\\right)^{1/3} = \\left(\\frac{16(4201.7)}{\\pi(8000)}\\right)^{1/3} = 1.388\\text{ in}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; The problem gives no allowable stress. With $8000\\text{ psi}$ the result is $\\approx 1.388\\text{ in}$, which matches option C. The keyed A ($1\\ 9/16\\text{ in}$) corresponds to $\\tau \\approx 5.6\\text{ ksi}$.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A (keyed; computed $\\approx 1.388\\text{ in}$ for $8000\\text{ psi}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A tool life of $80\\text{ minutes}$ is obtained at a speed of $30\\text{ m/min}$ and $8\\text{ minutes}$ at $60\\text{ m/min}$. Determine the cutting speed for $4\\text{ minute}$ tool life. Assume $n=\\frac{1}{3}$.\u003c/p>","c":[["A","$62\\text{ m/min}$"],["B","$82\\text{ m/min}$"],["C","$72\\text{ m/min}$"],["D","$52\\text{ m/min}$"]],"a":"B","s":"\u003col>\u003cli>Given: $V_1 = 30\\text{ m/min}$ at $T_1 = 80\\text{ min}$, $V_2 = 60\\text{ m/min}$ at $T_2 = 8\\text{ min}$, and $T_3 = 4\\text{ min}$.\u003c/li>\u003cli>Using Taylor's tool-life equation ($V T^n = C$), take the exponent as $n = \\tfrac{1}{3}$ and solve for $C$ from the first condition:\u003c/li>\u003c/ol>\u003cp>$C = V_1 T_1^{\\,n} = 30(80)^{1/3} \\approx 30(4.309) \\approx 129.3$\u003c/p>\u003col>\u003cli>Compute the cutting speed $V_3$ for $T_3 = 4\\text{ min}$:\u003c/li>\u003c/ol>\u003cp>$V_3 = \\dfrac{C}{T_3^{\\,n}} = \\dfrac{129.3}{4^{1/3}} = \\dfrac{129.3}{1.5874} \\approx 81.4\\text{ m/min}$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B. 82 m/min (computed $\\approx 81.4\\text{ m/min}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A carbide milling cutter $250\\text{ mm}$ in diameter is used to cut a block mild steel with a plain cutter. The block is $500\\text{ mm}$ long. If the feed is $0.50\\text{ mm/rev}$ and depth of cut is $1.2\\text{ mm}$, determine the time required to take one cut. The over travel is $16\\text{ mm}$. The cutting speed is $80\\text{ m/min}$.\u003c/p>","c":[["A","$8.45\\text{ min}$"],["B","$7.45\\text{ min}$"],["C","$9.45\\text{ min}$"],["D","$10.45\\text{ min}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 250\\text{ mm} = 0.250\\text{ m}$, $L = 500\\text{ mm}$, $f = 0.50\\text{ mm/rev}$, $d = 1.2\\text{ mm}$, $O = 16\\text{ mm}$, and $V = 80\\text{ m/min}$.\u003c/li>\u003cli>Spindle speed:\u003c/li>\u003c/ol>\u003cp>$$N = \\frac{V}{\\pi D} = \\frac{80}{\\pi (0.250)} \\approx 101.86\\text{ rpm}$$\u003c/p>\u003col>\u003cli>Table feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f N = (0.50)(101.86) \\approx 50.930\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Plain milling approach distance:\u003c/li>\u003c/ol>\u003cp>$$A = \\sqrt{d(D - d)} = \\sqrt{1.2(250 - 1.2)} = \\sqrt{298.56} \\approx 17.28\\text{ mm}$$\u003c/p>\u003col>\u003cli>Total travel $L_{\\text{total}} = 500 + 17.28 + 16 = 533.28\\text{ mm}$, so machining time is:\u003c/li>\u003c/ol>\u003cp>$$t_m = \\frac{533.28}{50.930} \\approx 10.47\\text{ min}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($10.45\\text{ min}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A round billet made of 70-30 brass with extrusion constant of $35000\\text{ psi}$ is extruded at a temperature of $675^\\circ\\text{C}$. The billet diameter is $5\\text{ in.}$ and the diameter of the extrusion is $2\\text{ in.}$ Calculate the extrusion force required.\u003c/p>","c":[["A","$6.6\\text{ MN}$"],["B","$5.5\\text{ MN}$"],["C","$7.7\\text{ MN}$"],["D","$4.4\\text{ MN}$"]],"a":"B","s":"\u003col>\u003cli>Given: $k = 35,000\\text{ psi} \\approx 241.32\\text{ MPa}$, $D_0 = 5\\text{ in.} = 0.127\\text{ m}$, and $D_f = 2\\text{ in.}$\u003c/li>\u003cli>Initial billet cross-sectional area:\u003c/li>\u003c/ol>\u003cp>$$A_0 = \\frac{\\pi}{4} D_0^2 = \\frac{\\pi}{4}(0.127)^2 \\approx 0.012668\\text{ m}^2$$\u003c/p>\u003col>\u003cli>Extrusion ratio:\u003c/li>\u003c/ol>\u003cp>$$R = \\frac{A_0}{A_f} = \\left(\\frac{D_0}{D_f}\\right)^2 = \\left(\\frac{5}{2}\\right)^2 = 6.25$$\u003c/p>\u003col>\u003cli>Extrusion force ($F = A_0 k \\ln R$; using standard rounded textbook constants $k \\approx 240\\text{ MPa}$ and $\\ln(6.25) \\approx 1.83$):\u003c/li>\u003c/ol>\u003cp>$$F = (0.012668\\text{ m}^2)(240\\text{ MN/m}^2)(1.83) \\approx 5.56\\text{ MN}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($5.5\\text{ MN}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>The feed of an $8$ tooth face mill cutter is $0.325\\text{ mm}$ per tooth at $200\\text{ rpm}$. The material cut is $300\\text{ BHN}$ steel. If the depth of cut is $3\\text{ mm}$ and width is $100\\text{ mm}$, calculate the power at the cutter.\u003c/p>","c":[["A","$10.24\\text{ hp}$"],["B","$12.48\\text{ hp}$"],["C","$11.62\\text{ hp}$"],["D","$13.22\\text{ hp}$"]],"a":"C","s":"\u003col>\u003cli>Given: $z = 8$ teeth, $f_t = 0.325\\text{ mm/tooth}$, $N = 200\\text{ rpm}$, $d = 3\\text{ mm}$, and $w = 100\\text{ mm}$. For $300\\text{ BHN}$ steel, standard unit power is $P_u = 1.22\\text{ hp/(in.}^3\\text{/min)}$.\u003c/li>\u003cli>Table feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f_t z N = (0.325)(8)(200) = 520\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Material removal rate ($1\\text{ in.}^3 = 16,387.064\\text{ mm}^3$):\u003c/li>\u003c/ol>\u003cp>$$\\text{MRR} = w d v_f = (100)(3)(520) = 156,000\\text{ mm}^3\\text{/min} = \\frac{156,000}{16,387.064} \\approx 9.5197\\text{ in.}^3\\text{/min}$$\u003c/p>\u003col>\u003cli>Power at the cutter:\u003c/li>\u003c/ol>\u003cp>$$P = P_u \\times \\text{MRR} = (1.22)(9.5197) \\approx 11.61\\text{ hp}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($11.62\\text{ hp}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A beam $4.2\\text{ m}$ long is supported at the left end and $0.6\\text{ m}$ from the right end. The beam has a mass of $30\\text{ kg/m}$. A $450\\text{ N}$ load is applied $0.6\\text{ m}$ from the left end. A $350\\text{ N}$ load is applied at the right end. What is the reaction at $0.6\\text{ m}$ from the right end?\u003c/p>","c":[["A","$1405.6\\text{ N}$"],["B","$1204.4\\text{ N}$"],["C","$1540.6\\text{ N}$"],["D","$1985.5\\text{ N}$"]],"a":"B","s":"\u003cp>Take $g = 9.81\\text{ m/s}^2$. The beam weight is $W_b = (30)(4.2)(9.81) = 1236.06\\text{ N}$, acting at $2.1\\text{ m}$. The supports are at $x = 0$ and $x = 3.6\\text{ m}$.\u003c/p>\u003cp>Moments about the left support:\u003c/p>\u003cp>$$R_2(3.6) = 450(0.6) + 1236.06(2.1) + 350(4.2) = 4335.7$$\u003cbr>$$R_2 = 1204.4\\text{ N}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($1204.4\\text{ N}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>Calculate the power consumed during cutting of a low carbon steel bar $40\\text{ mm}$ diameter if cutting force is $150\\text{ kg}$ at $200\\text{ rpm}$.\u003c/p>","c":[["A","$0.46\\text{ hp}$"],["B","$0.66\\text{ hp}$"],["C","$0.75\\text{ hp}$"],["D","$0.83\\text{ hp}$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 40\\text{ mm} = 0.040\\text{ m}$, $F_c = 150\\text{ kgf} \\times 9.81\\text{ m/s}^2 = 1471.5\\text{ N}$, and $N = 200\\text{ rpm}$.\u003c/li>\u003cli>Cutting velocity:\u003c/li>\u003c/ol>\u003cp>$$V = \\pi D \\left(\\frac{N}{60}\\right) = \\pi (0.040)\\left(\\frac{200}{60}\\right) \\approx 0.41888\\text{ m/s}$$\u003c/p>\u003col>\u003cli>Cutting power ($1\\text{ hp} = 745.7\\text{ W}$):\u003c/li>\u003c/ol>\u003cp>$$P = F_c V = (1471.5\\text{ N})(0.41888\\text{ m/s}) = 616.38\\text{ W} = \\frac{616.38}{745.7} \\approx 0.827\\text{ hp}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($0.83\\text{ hp}$)\u003c/p>"},{"t":"bevel-gears","q":"\u003cp>A pair of straight tooth bevel gears connects a pair of shafts at $90^\\circ$. The velocity ratio is $3$ is to $1$. What is the cone pitch angle of each gear?\u003c/p>","c":[["A","$18.4$ and $71.6\\text{ degrees}$"],["B","$20.1$ and $69.9\\text{ degrees}$"],["C","$30$ and $60\\text{ degrees}$"],["D","$20$ and $70\\text{ degrees}$"]],"a":"A","s":"\u003col>\u003cli>Given: shaft angle $\\Sigma = 90^\\circ$ and velocity ratio $\\text{VR} = 3$.\u003c/li>\u003cli>Pinion pitch cone angle:\u003c/li>\u003c/ol>\u003cp>$$\\gamma_p = \\arctan\\left(\\frac{1}{\\text{VR}}\\right) = \\arctan\\left(\\frac{1}{3}\\right) \\approx 18.43^\\circ$$\u003c/p>\u003col>\u003cli>Gear pitch cone angle:\u003c/li>\u003c/ol>\u003cp>$$\\gamma_g = 90^\\circ - \\gamma_p = 90^\\circ - 18.43^\\circ \\approx 71.57^\\circ$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($18.4$ and $71.6\\text{ degrees}$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A $30\\text{ mm}$ HSS drill is used to drill a hole in a cast iron block $100\\text{ mm}$ thick. Determine the time required to drill the hole if feed is $0.3\\text{ mm/rev}$. Assume an overall travel of drill as $4\\text{ mm}$. The cutting speed is $20\\text{ m/min}$.\u003c/p>","c":[["A","$1.85\\text{ min.}$"],["B","$1.99\\text{ min.}$"],["C","$2.85\\text{ min.}$"],["D","$2.11\\text{ min.}$"]],"a":"A","s":"\u003cp>1.Given: Drilling Operation - The drill needs two overtravel of the drill point cone during and after operation\u003cbr>$D = 30\\text{ mm} = 0.030\\text{ m}$, $t = 100\\text{ mm}$, $f = 0.3\\text{ mm/rev}$, $O_{1} = 4\\text{ mm}$, $O_{2} = 4\\text{ mm}$, and $V = 20\\text{ m/min}$\u003c/p>\u003col>\u003cli>Spindle speed:\u003c/li>\u003c/ol>\u003cp>$$N = \\frac{V}{\\pi D} = \\frac{20}{\\pi (0.030)} \\approx 212.21\\text{ rpm}$$\u003c/p>\u003col>\u003cli>Feed rate:\u003c/li>\u003c/ol>\u003cp>$$v_f = f N = (0.3)(212.21) \\approx 63.66\\text{ mm/min}$$\u003c/p>\u003col>\u003cli>Approach $(A)$\u003c/li>\u003c/ol>\u003cp>$$A=\\frac{D}{2\\tan\\left( \\frac{\\theta}{2} \\right)}=\\frac{30}{2\\tan\\left( \\frac{118\\degree}{2} \\right)}=9.013\\text{ m}$$\u003c/p>\u003col>\u003cli>Effective Cutting Travel Length $(L_{total})$\u003c/li>\u003c/ol>\u003cp>$$L_{total}=\\text{L }+\\text{ A } + \\text{ O}= \\text{t }+\\text{ A }+ \\text{ }O_{1} + \\text{ } O_{2} = 100 + 4 + 4 + 9.013 = 117.013\\text{ mm}$$\u003cbr>6.Time of Driling\u003cbr>$$t_{m}=\\frac{L_{total}}{v_{f}}= \\frac{117.013\\text{ mm}}{63.66\\text{ mm/min}}=1.838\\text{ min} \\approx 1.85 \\text{ min}$$\u003cbr>\u003cstrong>Answer:\u003c/strong> A ($1.85\\text{ min}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>There are four pulleys in each block of a set of rope pulley blocks. If the efficiency is $70\\%$ when lifting a load of $2.8\\text{ kN}$, what is the effort applied?\u003c/p>","c":[["A","$300\\text{ N}$"],["B","$200\\text{ N}$"],["C","$400\\text{ N}$"],["D","$500\\text{ N}$"]],"a":"D","s":"\u003col>\u003cli>Given: $4$ pulleys per block ($\\text{VR} = 4 + 4 = 8$), load $W = 2.8\\text{ kN} = 2,800\\text{ N}$, and efficiency $\\eta = 0.70$.\u003c/li>\u003cli>Mechanical advantage:\u003c/li>\u003c/ol>\u003cp>$$\\text{MA} = \\eta \\times \\text{VR} = 0.70 \\times 8 = 5.6$$\u003c/p>\u003col>\u003cli>Required effort:\u003c/li>\u003c/ol>\u003cp>$$P = \\frac{W}{\\text{MA}} = \\frac{2,800\\text{ N}}{5.6} = 500\\text{ N}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($500\\text{ N}$)\u003c/p>"},{"t":"spur-gears","q":"\u003cp>What is the circular pitch of a toothed wheel having $24$ teeth and module of $4.75\\text{ mm}$?\u003c/p>","c":[["A","$12.543\\text{ mm}$"],["B","$17.570\\text{ mm}$"],["C","$16.75\\text{ mm}$"],["D","$14.923\\text{ mm}$"]],"a":"D","s":"\u003cp>Circular pitch depends only on the module:\u003c/p>\u003cp>$$p_c = \\pi m = \\pi (4.75) = 14.923\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($14.923\\text{ mm}$)\u003c/p>"},{"t":"strength-of-materials-mdsp","q":"\u003cp>A forged steel link with uniform diameter of $32\\text{ mm}$ at the center is subjected to an axial force that varies from $36\\text{ kN}$ in compression to $140\\text{ kN}$ in tension. The tensile, yield and corrected endurance strengths of the steel material are $600\\text{ MPa}$, $420\\text{ MPa}$ and $240\\text{ MPa}$ respectively. Calculate the VARIABLE stress.\u003c/p>","c":[["A","$75.46\\text{ MPa}$"],["B","$64.66\\text{ MPa}$"],["C","$98.58\\text{ MPa}$"],["D","$127.67\\text{ MPa}$"]],"a":"B","s":"\u003col>\u003cli>Area: $$A = \\frac{\\pi}{4}(32)^2 = 804.25\\text{ mm}^2$$\u003c/li>\u003cli>Variable (amplitude) force: $$F_v = \\frac{140 - (-36)}{2} = 88\\text{ kN}$$\u003c/li>\u003cli>Variable stress: $$\\sigma_v = \\frac{88{,}000}{804.25} = 109.4\\text{ MPa}$$\u003c/li>\u003c/ol>\u003cp>&gt; [!warning] Verification Note\u003cbr>&gt; Computed variable stress $\\approx 109.4\\text{ MPa}$. No option is within 1%. The keyed B ($64.66\\text{ MPa}$) equals the mean stress $\\dfrac{52{,}000}{804.25}$, so the question and key appear swapped with Problem 035.\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B (keyed; computed $\\approx 109.4\\text{ MPa}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A rope is used to tow an $800\\text{ kg}$ car on a smooth, level road. The rope will break if the tension exceeds $2000\\text{ N}$. What is the greatest acceleration that the car can reach without breaking the rope?\u003c/p>","c":[["A","$1.2\\text{ m/s}^2$"],["B","$2.5\\text{ m/s}^2$"],["C","$3.8\\text{ m/s}^2$"],["D","$4.5\\text{ m/s}^2$"]],"a":"B","s":"\u003col>\u003cli>Given: $m = 800\\text{ kg}$ and $T_{\\max} = 2,000\\text{ N}$.\u003c/li>\u003cli>Applying Newton's second law ($F = ma$):\u003c/li>\u003c/ol>\u003cp>$$a_{\\max} = \\frac{T_{\\max}}{m} = \\frac{2,000}{800} = 2.5\\text{ m/s}^2$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> B ($2.5\\text{ m/s}^2$)\u003c/p>"},{"t":"machine-shop-practices","q":"\u003cp>A broach is used to cut a keyway $8\\text{ mm}$ wide, $5\\text{ mm}$ deep in a boss $64\\text{ mm}$ long. Determine the cutting length of broach if the rise per tooth is $0.0875\\text{ mm}$ and the number of finishing teeth is $13$.\u003c/p>","c":[["A","$672\\text{ mm}$"],["B","$627\\text{ mm}$"],["C","$762\\text{ mm}$"],["D","$726\\text{ mm}$"]],"a":"A","s":"\u003col>\u003cli>Given: keyway depth $h = 5\\text{ mm}$, boss length $L = 64\\text{ mm}$, rise per tooth $r = 0.0875\\text{ mm}$, and finishing teeth $n_f = 13$.\u003c/li>\u003cli>Number of roughing teeth:\u003c/li>\u003c/ol>\u003cp>$$n_r = \\frac{h}{r} = \\frac{5}{0.0875} \\approx 57.14 \\rightarrow 57\\text{ teeth}$$\u003c/p>\u003col>\u003cli>Total number of teeth:\u003c/li>\u003c/ol>\u003cp>$$n = n_r + n_f = 57 + 13 = 70\\text{ teeth}$$\u003c/p>\u003col>\u003cli>Using the standard empirical broach tooth pitch relation $p = 1.2\\sqrt{L}$:\u003c/li>\u003c/ol>\u003cp>$$p = 1.2\\sqrt{64} = 1.2(8) = 9.6\\text{ mm}$$\u003c/p>\u003col>\u003cli>Cutting length of broach:\u003c/li>\u003c/ol>\u003cp>$$L_c = n \\times p = 70 \\times 9.6 = 672\\text{ mm}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($672\\text{ mm}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>A hoist with a $100\\text{ horsepower}$ engine is capable of lifting a $10,000\\text{ lb}$ load, a height of $20\\text{ feet}$ in $10\\text{ seconds}$. What is the efficiency of this machine?\u003c/p>","c":[["A","$36.4\\%$"],["B","$35.6\\%$"],["C","$34.6\\%$"],["D","$32.7\\%$"]],"a":"A","s":"\u003col>\u003cli>Given: $P_{\\text{in}} = 100\\text{ hp} = 100 \\times 550 = 55,000\\text{ ft}\\cdot\\text{lbf/s}$, $W = 10,000\\text{ lbf}$, $h = 20\\text{ ft}$, and $t = 10\\text{ s}$.\u003c/li>\u003cli>Output power:\u003c/li>\u003c/ol>\u003cp>$$P_{\\text{out}} = \\frac{W h}{t} = \\frac{(10,000)(20)}{10} = 20,000\\text{ ft}\\cdot\\text{lbf/s}$$\u003c/p>\u003col>\u003cli>Machine efficiency:\u003c/li>\u003c/ol>\u003cp>$$\\eta = \\frac{P_{\\text{out}}}{P_{\\text{in}}} \\times 100\\% = \\frac{20,000}{55,000} \\times 100\\% \\approx 36.36\\%$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> A ($36.4\\%$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>Twenty kg of sand fall continuously each second on a conveyor belt moving horizontally at $0.6\\text{ m/s}$. What power is required to keep the belt moving?\u003c/p>","c":[["A","$10\\text{ W}$"],["B","$12.5\\text{ W}$"],["C","$7.2\\text{ W}$"],["D","$6.4\\text{ W}$"]],"a":"C","s":"\u003cp>The sand is accelerated from rest to belt speed, so the force is the rate of change of momentum:\u003c/p>\u003cp>$$F = \\dot{m} v = (20)(0.6) = 12\\text{ N}$$\u003cbr>$$P = Fv = \\dot{m} v^2 = (20)(0.6)^2 = 7.2\\text{ W}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($7.2\\text{ W}$)\u003c/p>"},{"t":"theory-of-machines","q":"\u003cp>A truck body lowers $1.5\\text{ in.}$ when a load of $10{,}000\\text{ lb}$ is placed on it. What is the frequency of vibration in oscillations per second of the truck if the total spring borne weight is $30\\text{ kips}$?\u003c/p>","c":[["A","$1.09$"],["B","$2.12$"],["C","$1.32$"],["D","$1.47$"]],"a":"D","s":"\u003cp>Take $g = 386.4\\text{ in/s}^2$.\u003c/p>\u003col>\u003cli>Spring constant: $$k = \\frac{10{,}000}{1.5} = 6666.7\\text{ lb/in}$$\u003c/li>\u003cli>Natural circular frequency: $$\\omega = \\sqrt{\\frac{kg}{W}} = \\sqrt{\\frac{(6666.7)(386.4)}{30{,}000}} = 9.267\\text{ rad/s}$$\u003c/li>\u003cli>Frequency: $$f = \\frac{\\omega}{2\\pi} = 1.475\\text{ Hz}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($1.47$)\u003c/p>"},{"t":"welded-joints","q":"\u003cp>A fillet welded joint is subjected to transverse loading. Both legs of the fillets are of $12\\text{ mm}$ size and the weld length is $30\\text{ mm}$. If the allowable shear stress of the weld is $98\\text{ MPa}$ and considering the minimum throat area of the weld, then calculate the maximum allowable transverse load.\u003c/p>","c":[["A","$12.67\\text{ N}$"],["B","$16.90\\text{ N}$"],["C","$24.94\\text{ kN}$"],["D","$14.54\\text{ kN}$"]],"a":"C","s":"\u003col>\u003cli>Throat thickness: $$t = 0.707(12) = 8.485\\text{ mm}$$\u003c/li>\u003cli>Throat area: $$A = t\\ell = (8.485)(30) = 254.6\\text{ mm}^2$$\u003c/li>\u003cli>Allowable load: $$F = \\tau A = (98)(254.6) = 24{,}947\\text{ N} = 24.95\\text{ kN}$$\u003c/li>\u003c/ol>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($24.94\\text{ kN}$)\u003c/p>"},{"t":"engineering-mechanics-mdsp","q":"\u003cp>What is the period of an oscillating body whose mass is $0.025\\text{ kg}$ and spring constant of $0.44\\text{ N/m}$?\u003c/p>","c":[["A","$0.5\\text{ s}$"],["B","$1\\text{ s}$"],["C","$1.5\\text{ s}$"],["D","$2\\text{ s}$"]],"a":"C","s":"\u003col>\u003cli>Given: $m = 0.025\\text{ kg}$ and $k = 0.44\\text{ N/m}$.\u003c/li>\u003cli>Period of free undamped oscillation:\u003c/li>\u003c/ol>\u003cp>$$T = 2\\pi\\sqrt{\\frac{m}{k}} = 2\\pi\\sqrt{\\frac{0.025}{0.44}} \\approx 1.498\\text{ s}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> C ($1.5\\text{ s}$)\u003c/p>"},{"t":"flywheel","q":"\u003cp>A flywheel has a diameter of $1.5\\text{ m}$, and mass of $800\\text{ kg}$. What torque in $\\text{N-m}$, is needed to produce an angular acceleration of $100\\text{ revolutions per minute, per second}$?\u003c/p>","c":[["A","$225$"],["B","$974$"],["C","$1158$"],["D","$2356$"]],"a":"D","s":"\u003col>\u003cli>Given: $D = 1.5\\text{ m}$ ($R = 0.75\\text{ m}$), $m = 800\\text{ kg}$, and $\\alpha = 100\\text{ rev/(min}\\cdot\\text{s)}$.\u003c/li>\u003cli>Convert angular acceleration to $\\text{rad/s}^2$:\u003c/li>\u003c/ol>\u003cp>$$\\alpha = \\frac{100 \\times 2\\pi}{60} = \\frac{10\\pi}{3} \\approx 10.472\\text{ rad/s}^2$$\u003c/p>\u003col>\u003cli>Mass moment of inertia of a solid cylindrical flywheel:\u003c/li>\u003c/ol>\u003cp>$$I = \\frac{1}{2} m R^2 = \\frac{1}{2}(800)(0.75)^2 = 225\\text{ kg}\\cdot\\text{m}^2$$\u003c/p>\u003col>\u003cli>Required torque:\u003c/li>\u003c/ol>\u003cp>$$T = I \\alpha = (225)(10.472) \\approx 2,356\\text{ N}\\cdot\\text{m}$$\u003c/p>\u003cp>\u003cstrong>Answer:\u003c/strong> D ($2356$)\u003c/p>"}], KEY="fenris-quiz-dmf6zk-103";
+var SETDEF=25, QUICK=[10,25,50,100], GSEC0=20, RSEC0=6;
+var AUTO_MS=700, PASS=70, GRAPH_N=20, SLOW=90;
+var MODES={practice:["Practice","Instant feedback"],exam:["Exam","Score at the end"],flash:["Flash","Timed guess, reveal"],read:["Read","Answers shown"]};
+var TIERS=[[20,"LEGENDARY","max"],[15,"GODLIKE","max"],[10,"UNSTOPPABLE","fire"],[5,"ON FIRE","fire"],[3,"HOT STREAK","hot"]];
+/* G = settings + lifetime numbers (kept across sets); run = the current set (null = none) */
+/* [CHANGE #16] G.off = topics that are UNticked in the Topics picker ({topic:1}); empty = every topic is used */
+var G={mode:"practice",shuf:"orig",size:SETDEF,gs:GSEC0,rs:RSEC0,auto:true,cols:false,used:{},cyc:1,life:{a:0,ok:0,best:0},hist:[],off:Object.create(null)};
+var run=null,tmr=null,ftimer=null,autoT=null,timerEl=null,flashEl=null,flashBar=null,cmbEl=null,curPaint=null;
+var cFx="",cWas=0,fl={phase:"guess",end:0,dur:1,paused:false,left:0},ui={cs:false,cq:false,review:false,map:false};
+var app=document.getElementById("app");
+/* [CHANGE #16] topics of the bank, in order of first appearance, with their question counts */
+var TOPICS=[],TCOUNT=Object.create(null);
+DATA.forEach(function(d){if(!(d.t in TCOUNT)){TCOUNT[d.t]=0;TOPICS.push(d.t);}TCOUNT[d.t]++;});
+
+function mk(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+function typeset(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}],throwOnError:false});}catch(e){}}}
+function fmt(ms){var s=Math.max(0,Math.floor(ms/1000)),m=Math.floor(s/60),x=s%60;return m+":"+(x<10?"0":"")+x;}
+function pct(ok,a){return a?Math.round(100*ok/a)+"%":"-";}
+function shuffleArr(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function stopAll(){
+  if(tmr){clearInterval(tmr);tmr=null;}
+  if(ftimer){clearInterval(ftimer);ftimer=null;}
+  if(autoT){clearTimeout(autoT);autoT=null;}
+}
+
+/* ---------- saved progress (per device, in this browser) ---------- */
+/* [CHANGE #13] saved state is v:3 = {G: settings + lifetime numbers + used/cyc/hist, run: the current set}. Older saves are ignored. */
+function lsGet(){try{return JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){return null;}}
+function lsSet(o){try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
+function elapsed(){return run?(run.finished?run.fin:run.el+(run.t0?Date.now()-run.t0:0)):0;}
+function save(){
+  if(run&&!run.finished&&run.t0){run.el=elapsed();run.t0=Date.now();}
+  lsSet({v:3,G:G,run:run});
+}
+/* time spent on each question: banked when you leave it or answer it (practice/flash stop the clock at the first answer) */
+function bank(){
+  if(!run||run.cur==null)return;
+  var i=run.cur;
+  if(!run.ts[i])run.qt[i]=(run.qt[i]||0)+Math.min(Date.now()-run.qs,300000);
+  run.qs=Date.now();
+}
+
+/* ---------- sets: pick N questions not asked yet this round ---------- */
+function usedN(){return Object.keys(G.used).length;}
+/* [CHANGE #16] question indexes whose topic is ticked */
+function selIdx(){var o=[];for(var i=0;i<DATA.length;i++)if(!G.off[DATA[i].t])o.push(i);return o;}
+function makeView(sess,m){
+  var idx=sess.slice().sort(function(a,b){return a-b;});
+  if(m==="q")return shuffleArr(idx);
+  if(m==="t"){
+    var g=Object.create(null),keys=[],out=[];
+    idx.forEach(function(i){var t=DATA[i].t;if(!g[t]){g[t]=[];keys.push(t);}g[t].push(i);});
+    shuffleArr(keys);
+    keys.forEach(function(k){out=out.concat(shuffleArr(g[k]));});
+    return out;
+  }
+  return idx;
+}
+function pickSet(n){
+  var pool=selIdx();
+  n=Math.max(1,Math.min(pool.length,n|0));
+  var fresh=[];
+  pool.forEach(function(x){if(!G.used[x])fresh.push(x);});
+  shuffleArr(fresh);
+  var take=fresh.slice(0,n);
+  if(take.length<n){
+    /* the ticked topics ran out: use what is left, start their next round (only THEIR questions are reset), top up from questions not just taken */
+    var got={};
+    take.forEach(function(x){got[x]=1;});
+    pool.forEach(function(x){delete G.used[x];});
+    G.cyc++;
+    var rest=pool.filter(function(x){return !got[x];});
+    shuffleArr(rest);
+    take=take.concat(rest.slice(0,n-take.length));
+  }
+  take.forEach(function(x){G.used[x]=1;});
+  return take;
+}
+function newRun(mode,sess,view,retry){
+  return {mode:mode,sess:sess,view:view,idx:0,picks:{},skip:{},tout:{},qt:{},ts:{},combo:0,best:0,el:0,t0:Date.now(),finished:false,fin:0,logged:false,retry:!!retry,gs:G.gs,rs:G.rs,cur:null,qs:0};
+}
+function startRun(mode,n){
+  stopAll();
+  var s=pickSet(n);
+  run=newRun(mode,s,makeView(s,G.shuf),false);
+  cFx="";ui.review=false;
+  save();show();window.scrollTo(0,0);
+}
+function validSess(s){
+  if(!Array.isArray(s)||!s.length||s.length>DATA.length)return false;
+  var seen={};
+  for(var k=0;k<s.length;k++){var x=s[k];if(typeof x!=="number"||x<0||x>=DATA.length||x%1!==0||seen[x])return false;seen[x]=1;}
+  return true;
+}
+function isPerm(v,s){
+  if(!Array.isArray(v)||!Array.isArray(s)||v.length!==s.length)return false;
+  var seen={},inS={},k;
+  for(k=0;k<s.length;k++)inS[s[k]]=1;
+  for(k=0;k<v.length;k++){var x=v[k];if(typeof x!=="number"||!inS[x]||seen[x])return false;seen[x]=1;}
+  return true;
+}
+function validRun(r){
+  if(!r||typeof r!=="object"||!MODES[r.mode]||!validSess(r.sess)||!isPerm(r.view,r.sess))return false;
+  ["picks","skip","tout","qt","ts"].forEach(function(k){if(!r[k]||typeof r[k]!=="object")r[k]={};});
+  r.idx=(typeof r.idx==="number"&&r.idx>=0&&r.idx<r.view.length)?r.idx:0;
+  r.combo=+r.combo||0;r.best=+r.best||0;r.el=+r.el||0;r.fin=+r.fin||0;
+  r.gs=Math.max(3,+r.gs||GSEC0);r.rs=Math.max(1,+r.rs||RSEC0);
+  r.finished=!!r.finished;r.logged=!!r.logged;r.retry=!!r.retry;
+  r.t0=Date.now();r.cur=null;r.qs=0;
+  return true;
+}
+(function load(){
+  var sv=lsGet();
+  if(!sv||sv.v!==3||!sv.G)return;
+  var g=sv.G;
+  if(MODES[g.mode])G.mode=g.mode;
+  if(["orig","q","t"].indexOf(g.shuf)>=0)G.shuf=g.shuf;
+  if(g.size>=1)G.size=g.size|0;
+  if(g.gs>=3)G.gs=+g.gs;
+  if(g.rs>=1)G.rs=+g.rs;
+  G.auto=g.auto!==false;G.cols=!!g.cols;
+  if(g.used&&typeof g.used==="object")Object.keys(g.used).forEach(function(k){var n=+k;if(n>=0&&n<DATA.length&&n%1===0)G.used[n]=1;});
+  if(typeof g.cyc==="number"&&g.cyc>=1)G.cyc=g.cyc;
+  if(g.life&&typeof g.life==="object"){G.life.a=+g.life.a||0;G.life.ok=+g.life.ok||0;G.life.best=+g.life.best||0;}
+  if(Array.isArray(g.hist))G.hist=g.hist.filter(function(h){return h&&typeof h.p==="number"&&typeof h.ok==="number"&&typeof h.n==="number";}).slice(-60);
+  if(g.off&&typeof g.off==="object")Object.keys(g.off).forEach(function(k){if(g.off[k]===1&&(k in TCOUNT))G.off[k]=1;});   /* [CHANGE #16] unticked topics */
+  if(validRun(sv.run))run=sv.run;
+  if(G.cols)document.body.className="cols";
+})();
+
+/* ---------- answers, combo streak, win rate ---------- */
+function answered(i){return !!(run.picks[i]||run.tout[i]);}
+function stats(){
+  var a=0,ok=0;
+  run.view.forEach(function(i){var p=run.picks[i];if(p){a++;if(p===DATA[i].a)ok++;}else if(run.tout[i])a++;});
+  return {n:run.view.length,a:a,ok:ok};
+}
+/* record: called ONCE per question on its first answer in Practice / Flash (a time-out or "Show answer" counts as wrong).
+   Exam adds to the lifetime numbers when the set is finished (see finish). */
+function record(i,ok){
+  cWas=run.combo;
+  G.life.a++;
+  if(ok){
+    G.life.ok++;run.combo++;
+    if(run.combo>run.best)run.best=run.combo;
+    if(run.combo>G.life.best)G.life.best=run.combo;
+    cFx="pop";
+  }else{run.combo=0;cFx=cWas>=2?"lost":"";}
+}
+function drawCombo(){
+  if(!cmbEl)return;
+  var fx=cFx;cFx="";
+  cmbEl.className="fq-combo";void cmbEl.offsetWidth;cmbEl.innerHTML="";
+  var c=run.combo,tier=null,k;
+  for(k=0;k<TIERS.length;k++){if(c>=TIERS[k][0]){tier=TIERS[k];break;}}
+  var left=mk("span");
+  if(fx==="lost"){cmbEl.className="fq-combo lost";left.innerHTML="<b>\ud83d\udca5 Combo broken at x"+cWas+"</b>";}
+  else if(c>0){
+    cmbEl.className="fq-combo"+(tier?" "+tier[2]:"")+(fx==="pop"?" pop":"");
+    left.innerHTML="<b>"+(c>=5?"\ud83d\udd25 ":"\u26a1 ")+"x"+c+"</b>"+(tier?" "+tier[1]:"");
+  }else{left.className="fq-muted";left.textContent="Combo x0 \u00b7 answer correctly to start a streak";}
+  cmbEl.appendChild(left);
+  var s=stats(),right=mk("span","fq-muted");
+  right.style.marginLeft="auto";
+  right.textContent=(s.a?pct(s.ok,s.a)+" ("+s.ok+"/"+s.a+")":"")+(run.best>0?(s.a?" \u00b7 ":"")+"best x"+run.best:"");
+  cmbEl.appendChild(right);
+}
+
+/* ---------- screen router ---------- */
+function show(){
+  if(!run){home();return;}
+  if(run.finished){results();return;}
+  if(!run.t0)run.t0=Date.now();
+  if(run.mode==="read"){readView();return;}
+  if(run.mode==="flash"){
+    while(run.idx<run.view.length&&answered(run.view[run.idx]))run.idx++;
+    if(run.idx>=run.view.length){finish();return;}
+  }
+  question();
+}
+function quit(){
+  bank();
+  if(run&&!run.finished){run.el=elapsed();run.t0=0;}
+  save();stopAll();home();window.scrollTo(0,0);
+}
+function nextOpen(){
+  var n=run.view.length;
+  for(var k=1;k<n;k++){var j=(run.idx+k)%n;if(!answered(run.view[j]))return j;}
+  return -1;
+}
+function advance(){
+  stopAll();
+  if(run.idx<run.view.length-1){run.idx++;question();}else finish();
+}
+function finish(){
+  if(!run||run.finished)return;
+  bank();
+  run.finished=true;run.fin=elapsed();
+  stopAll();
+  var s=stats();
+  if(run.mode==="exam"){   /* exam adds to the lifetime numbers only now */
+    run.view.forEach(function(i){if(run.picks[i]){G.life.a++;if(run.picks[i]===DATA[i].a)G.life.ok++;}});
+  }
+  if(!run.logged&&s.a>0){   /* a set with ZERO answers is not logged */
+    run.logged=true;
+    G.hist.push({w:Date.now(),ok:s.ok,n:s.n,p:100*s.ok/s.n,m:run.mode});
+    if(G.hist.length>60)G.hist=G.hist.slice(-60);
+  }
+  save();results();window.scrollTo(0,0);
+}
+
+/* ---------- question screen (Practice / Exam / Flash) ---------- */
+function question(){
+  stopAll();app.innerHTML="";
+  var mode=run.mode,flash=mode==="flash",practice=mode==="practice"||flash,exam=mode==="exam";
+  var i=run.view[run.idx],d=DATA[i];
+  bank();run.cur=i;run.qs=Date.now();
+  ui.cs=false;ui.cq=false;
+  var shownAt=Date.now();
+  if(flash){fl.phase="guess";fl.paused=false;fl.dur=run.gs*1000;fl.end=Date.now()+fl.dur;}
+  app.className="";
+
+  var head=mk("div","fq-head"),hl=mk("span","fq-hl");
+  hl.textContent=MODES[mode][0]+(run.retry?" (missed)":"")+" \u00b7 "+(run.idx+1)+" of "+run.view.length;
+  timerEl=mk("span","fq-timer");
+  head.appendChild(hl);head.appendChild(timerEl);app.appendChild(head);
+  var tickT=function(){if(!timerEl||!timerEl.isConnected)return;timerEl.textContent="Time "+fmt(elapsed());};
+  tickT();tmr=setInterval(tickT,1000);
+
+  var strip=mk("div","fq-strip"),segs=run.view.map(function(){var s=mk("div");strip.appendChild(s);return s;});
+  app.appendChild(strip);
+  function segColor(x){
+    if(practice&&answered(x))return run.picks[x]===DATA[x].a?"var(--ok)":"var(--bad)";
+    if(run.picks[x])return "var(--acc)";
+    if(run.skip[x])return "var(--orange)";
+    return "var(--bd)";
+  }
+
+  /* question map: built only while open */
+  var mapDet=null,nav=null,mapBtns=null,mapSum=null;
+  if(!flash){
+    mapDet=mk("details");if(ui.map)mapDet.open=true;
+    mapSum=mk("summary","fq-muted");mapDet.appendChild(mapSum);
+    mapDet.appendChild(mk("div","fq-muted",practice?"Green = correct, red = wrong, dashed = not answered, orange = skipped.":"Filled = answered, dashed = not answered, orange = skipped."));
+    nav=mk("div","fq-nav");mapDet.appendChild(nav);
+    app.appendChild(mapDet);
+  }
+  function mapState(x,j){
+    var c=[];
+    if(practice&&answered(x))c.push(run.picks[x]===DATA[x].a?"ok":"bad");
+    else if(run.picks[x])c.push("pick");
+    else if(run.skip[x])c.push("skip");
+    else c.push("todo");
+    if(j===run.idx)c.push("cur");
+    return c.join(" ");
+  }
+  function buildMap(){
+    if(mapBtns)return;
+    mapBtns=run.view.map(function(x,j){
+      var b=mk("button");b.type="button";b.textContent=String(j+1);
+      b.onclick=function(){run.idx=j;ui.review=false;question();};
+      nav.appendChild(b);return b;
+    });
+    paintMap();
+  }
+  function paintMap(){
+    var s=stats();
+    segs.forEach(function(g,j){g.style.background=segColor(run.view[j]);g.style.height=j===run.idx?"10px":"6px";});
+    if(!mapDet)return;
+    var skipN=0;run.view.forEach(function(x){if(!run.picks[x]&&!run.tout[x]&&run.skip[x])skipN++;});
+    mapSum.textContent="Question map: "+s.a+" answered, "+(s.n-s.a)+" not answered"+(skipN?" ("+skipN+" skipped)":"");
+    if(mapBtns)mapBtns.forEach(function(b,j){b.className=mapState(run.view[j],j);});
+  }
+  if(mapDet){mapDet.ontoggle=function(){ui.map=mapDet.open;if(mapDet.open)buildMap();};if(ui.map)buildMap();}
+
+  cmbEl=(practice)?mk("div","fq-combo"):null;
+  if(cmbEl)app.appendChild(cmbEl);
+
+  var qbox=mk("div","fq-qbox");
+  qbox.appendChild(mk("div","meta",d.t+" \u00b7 Q"+(i+1)));
+  qbox.appendChild(mk("div","q",d.q));
+  app.appendChild(qbox);
+
+  flashEl=null;flashBar=null;
+  if(flash){
+    flashEl=mk("div","fl-time");
+    var wrap=mk("div","fl-bar");flashBar=mk("div");wrap.appendChild(flashBar);
+    app.appendChild(flashEl);app.appendChild(wrap);
+  }
+
+  var btns=d.c.map(function(ch){
+    var l=ch[0],b=mk("button","fq-btn");b.type="button";
+    b.appendChild(mk("strong",null,l+"."));b.appendChild(mk("span",null,ch[1]));
+    b.onclick=function(){
+      if(Date.now()-shownAt<250)return;   /* ignore a stray double tap right after the question is drawn */
+      if(flash){
+        if(fl.phase!=="guess"||fl.paused)return;
+        run.picks[i]=l;bank();run.ts[i]=1;record(i,l===d.a);toReveal();return;
+      }
+      if(practice&&answered(i))return;
+      ui.cs=false;
+      if(exam){run.picks[i]=(run.picks[i]===l)?null:l;if(run.picks[i])delete run.skip[i];}
+      else{run.picks[i]=l;delete run.skip[i];bank();run.ts[i]=1;record(i,l===d.a);}
+      paint();
+      /* auto-next: a CORRECT first answer in Practice jumps to the next open question after a short pause */
+      if(practice&&!flash&&l===d.a&&G.auto){
+        var my=run.idx;
+        autoT=setTimeout(function(){
+          autoT=null;
+          if(!run||run.finished||!app.isConnected||run.idx!==my)return;
+          var nx=nextOpen();
+          if(nx<0)return;   /* nothing left open: stay, press Finish yourself */
+          cFx="pop";run.idx=nx;question();
+        },AUTO_MS);
+      }
+    };
+    app.appendChild(b);
+    return {b:b,l:l};
+  });
+  var fb=mk("div"),dyn=mk("div");
+  app.appendChild(fb);app.appendChild(dyn);
+
+  function drawDyn(){
+    save();
+    dyn.innerHTML="";
+    var left=[];
+    run.view.forEach(function(x,j){if(!answered(x))left.push(j);});
+    var lastQ=run.idx===run.view.length-1;
+    function chips(parent,list){
+      var c=mk("div","fq-nav");
+      list.slice(0,40).forEach(function(j){
+        var b=mk("button",run.skip[run.view[j]]?"skip":"todo");b.type="button";b.textContent=String(j+1);
+        b.onclick=function(){run.idx=j;ui.review=false;question();};
+        c.appendChild(b);
+      });
+      parent.appendChild(c);
+      if(list.length>40)parent.appendChild(mk("div","fq-muted","+"+(list.length-40)+" more"));
+    }
+    if(!flash&&left.length&&(ui.review||lastQ)){
+      var warn=mk("div","fq-notice");
+      warn.appendChild(mk("div",null,left.length===1?"1 question is not answered yet.":left.length+" questions are not answered yet."));
+      chips(warn,left);dyn.appendChild(warn);
+    }
+    var sk=[];
+    run.view.forEach(function(x,j){if(!run.picks[x]&&!run.tout[x]&&run.skip[x])sk.push(j);});
+    if(!flash&&sk.length&&!(left.length&&(ui.review||lastQ))){
+      var sb=mk("div","fq-notice");
+      sb.appendChild(mk("div",null,"Skipped ("+sk.length+"): tap to go back"));
+      chips(sb,sk);dyn.appendChild(sb);
+    }
+    var ctl=mk("div","fq-row");ctl.style.marginTop="12px";dyn.appendChild(ctl);
+    function btn(text,fn,title){var b=mk("button","tb");b.type="button";b.textContent=text;if(title)b.title=title;b.onclick=fn;ctl.appendChild(b);return b;}
+    var un=left.length;
+    if(ui.cs){
+      ctl.appendChild(mk("span",null,un?"Submit with "+un+" unanswered? They count as wrong.":"Submit now? Answers can't be changed afterwards."));
+      btn("Yes, submit",function(){finish();});
+      btn("Cancel",function(){ui.cs=false;drawDyn();});
+      return;
+    }
+    if(ui.cq){
+      var nAns=stats().a;
+      ctl.appendChild(mk("span",null,"Quit this set?"));
+      btn("Cancel",function(){
+        if(flash&&fl.paused){fl.end=Date.now()+fl.left;fl.paused=false;}
+        ui.cq=false;drawDyn();
+      });
+      btn("Quit (resume later)",quit);
+      if(nAns>0){
+        var fin=btn(un?"Finish and score ("+un+" unanswered)":"Finish and score",function(){
+          if(un&&!fin.dataset.armed){fin.dataset.armed="1";fin.textContent="Tap again: "+un+" unanswered count as wrong";return;}
+          finish();
+        });
+      }else ctl.appendChild(mk("span","fq-muted","Nothing answered yet, so there is no score to record."));
+      return;
+    }
+    if(flash){
+      btn(fl.paused?"\u25b6 Resume":"\u23f8 Pause",function(){
+        if(fl.paused){fl.end=Date.now()+fl.left;fl.paused=false;}
+        else{fl.left=Math.max(0,fl.end-Date.now());fl.paused=true;}
+        drawDyn();tickF();
+      });
+      btn(fl.phase==="guess"?"Show answer":"Next \u25b6",function(){if(fl.phase==="guess")toReveal();else advance();});
+      btn("\u2715",function(){
+        if(!fl.paused){fl.left=Math.max(0,fl.end-Date.now());fl.paused=true;}
+        ui.cq=true;drawDyn();
+      },"Quit");
+      return;
+    }
+    var prev=btn("\u2190",function(){run.idx--;ui.review=false;question();},"Previous");
+    prev.disabled=run.idx===0;
+    var next=btn("\u2192",function(){run.idx++;ui.review=false;question();},"Next");
+    next.disabled=lastQ;
+    var others=left.filter(function(j){return j!==run.idx;});
+    var skip=btn("Skip",function(){
+      if(answered(i)||!others.length)return;
+      run.skip[i]=1;
+      var after=others.filter(function(j){return j>run.idx;})[0];
+      run.idx=after!==undefined?after:others[0];
+      ui.review=false;question();
+    });
+    skip.disabled=!(!answered(i)&&others.length);
+    if(practice){
+      btn(G.auto?"Auto-next: on":"Auto-next: off",function(){G.auto=!G.auto;if(autoT){clearTimeout(autoT);autoT=null;}drawDyn();},"After a correct answer, go to the next question automatically");
+    }
+    btn("\u2715",function(){ui.cq=true;ui.cs=false;drawDyn();},"Quit");
+    var f=btn(un?(practice?"Finish":"Submit")+" ("+un+" unanswered)":(practice?"Finish":"Submit"),function(){ui.cs=true;drawDyn();});
+    f.style.marginLeft="auto";
+  }
+  function paint(){
+    var ans=answered(i),shown=practice&&(flash?fl.phase==="reveal":ans);
+    btns.forEach(function(x){
+      x.b.className="fq-btn";
+      x.b.disabled=(flash&&fl.phase!=="guess")||(practice&&ans&&!flash);
+      if(shown){if(x.l===d.a)x.b.className+=" ok";else if(x.l===run.picks[i])x.b.className+=" bad";}
+      else if(run.picks[i]===x.l)x.b.className+=" pick";
+    });
+    fb.innerHTML="";
+    if(exam)fb.appendChild(mk("div","fq-muted","Tap the selected choice again to clear it. Not final until you submit."));
+    if(shown){
+      var r=mk("div","fq-res");
+      if(run.picks[i]===d.a){r.textContent="Correct.";r.className+=" good";}
+      else{r.textContent=(run.picks[i]?"Incorrect. ":(run.tout[i]?"Time's up. ":"Not answered. "))+"Answer: "+d.a;r.className+=" nope";}
+      fb.appendChild(r);
+      if(d.s){
+        var det=mk("details","fq-sol");if(flash)det.open=true;
+        det.appendChild(mk("summary",null,"Solution"));det.appendChild(mk("div",null,d.s));
+        fb.appendChild(det);typeset(fb);
+      }
+    }
+    drawCombo();paintMap();drawDyn();
+  }
+  curPaint=paint;
+  paint();
+  typeset(app);
+  if(flash){ftimer=setInterval(tickF,250);tickF();}
+}
+function toReveal(){
+  var i=run.view[run.idx];
+  if(!run.picks[i]){run.tout[i]=1;bank();run.ts[i]=1;record(i,false);}
+  fl.phase="reveal";fl.paused=false;fl.dur=run.rs*1000;fl.end=Date.now()+fl.dur;
+  if(curPaint)curPaint();
+  tickF();
+}
+function tickF(){
+  if(!run||run.mode!=="flash"||!flashEl||!flashEl.isConnected){if(ftimer){clearInterval(ftimer);ftimer=null;}return;}
+  var left=fl.paused?fl.left:fl.end-Date.now();
+  flashEl.textContent=(fl.phase==="guess"?"Guess: ":"Next in ")+Math.max(0,Math.ceil(left/1000))+"s"+(fl.paused?" \u00b7 paused":"");
+  flashBar.style.width=Math.max(0,Math.min(100,100*left/fl.dur))+"%";
+  if(fl.paused||left>0)return;
+  if(fl.phase==="guess")toReveal();else advance();
+}
+
+/* ---------- results screen ---------- */
+function reviewItem(parent,i,num){
+  var d=DATA[i],det=mk("details");
+  var sm=mk("summary","fq-muted");
+  sm.textContent="Q"+num+" \u00b7 "+d.t+" \u00b7 you: "+(run.picks[i]||"none")+" \u00b7 answer: "+d.a+" \u00b7 "+Math.round((run.qt[i]||0)/1000)+"s";
+  det.appendChild(sm);
+  var done=false;
+  det.ontoggle=function(){
+    if(!det.open||done)return;done=true;
+    det.appendChild(mk("div","q",d.q));
+    d.c.forEach(function(ch){var row=mk("div",null,"<strong>"+ch[0]+".</strong> "+ch[1]);if(ch[0]===d.a)row.style.fontWeight="600";det.appendChild(row);});
+    if(d.s)det.appendChild(mk("div","fq-sol",d.s));
+    typeset(det);
+  };
+  parent.appendChild(det);
+}
+function results(){
+  stopAll();app.innerHTML="";app.className="";
+  var v=run.view,n=v.length,ok=0,miss=[],byT={},totT=0;
+  v.forEach(function(i){
+    var t=DATA[i].t,o=byT[t]||(byT[t]={ok:0,n:0,ms:0});
+    o.n++;o.ms+=run.qt[i]||0;totT+=run.qt[i]||0;
+    if(run.picks[i]===DATA[i].a){ok++;o.ok++;}else miss.push(i);
+  });
+  var s=stats();
+  app.appendChild(mk("h3",null,MODES[run.mode][0]+(run.retry?" (missed)":"")+": "+ok+" of "+n+" ("+Math.round(100*ok/n)+"%)"));
+  app.appendChild(mk("div","fq-muted","Time "+fmt(run.fin)+" \u00b7 avg per question "+fmt(Math.round(totT/n))));
+  app.appendChild(mk("div","fq-muted","Win rate: "+s.ok+"/"+s.a+" answered ("+pct(s.ok,s.a)+")"+(run.mode!=="exam"&&run.best?" \u00b7 Best combo x"+run.best:"")));
+  var tb=mk("table"),hr=mk("tr");
+  ["Topic","Correct","Items","%","Avg time"].forEach(function(h){hr.appendChild(mk("th",null,h));});
+  tb.appendChild(hr);
+  Object.keys(byT).sort(function(a,b){return byT[a].ok/byT[a].n-byT[b].ok/byT[b].n;}).forEach(function(t){
+    var o=byT[t],r=mk("tr");
+    [t,String(o.ok),String(o.n),Math.round(100*o.ok/o.n)+"%",fmt(Math.round(o.ms/o.n))].forEach(function(x){var c=mk("td");c.textContent=x;r.appendChild(c);});
+    tb.appendChild(r);
+  });
+  app.appendChild(tb);
+  var slow=v.filter(function(i){return run.picks[i]===DATA[i].a&&(run.qt[i]||0)>SLOW*1000;}).sort(function(a,b){return run.qt[b]-run.qt[a];});
+  if(slow.length){
+    app.appendChild(mk("h4",null,"Correct but slow (over "+SLOW+"s): "+slow.length));
+    slow.slice(0,15).forEach(function(i){var r=mk("div");r.textContent="Q"+(v.indexOf(i)+1)+" \u00b7 "+DATA[i].t+" \u00b7 "+Math.round(run.qt[i]/1000)+"s";app.appendChild(r);});
+  }
+  if(miss.length){
+    app.appendChild(mk("h4",null,"To review ("+miss.length+")"));
+    miss.forEach(function(i){reviewItem(app,i,v.indexOf(i)+1);});
+  }
+  var ctl=mk("div","fq-row");ctl.style.marginTop="12px";
+  if(miss.length){
+    var rb=mk("button","tb");rb.type="button";rb.textContent="Retry missed";
+    rb.onclick=function(){
+      var m=run.mode==="read"?"practice":run.mode,vv=run.view.filter(function(i){return miss.indexOf(i)>=0;});
+      run=newRun(m,vv.slice(),vv,true);cFx="";ui.review=false;save();show();window.scrollTo(0,0);
+    };
+    ctl.appendChild(rb);
+  }
+  var nb=mk("button","tb on");nb.type="button";nb.textContent="Next set";
+  nb.onclick=function(){run=null;save();home();window.scrollTo(0,0);};
+  ctl.appendChild(nb);
+  app.appendChild(ctl);
+  typeset(app);
+}
+
+/* ---------- Read view (every answer and solution shown, can be printed) ---------- */
+function readView(){
+  stopAll();app.innerHTML="";app.className="read";
+  var head=mk("div","fq-row noprint");
+  var t=mk("span","fq-muted");t.textContent="Read \u00b7 "+run.view.length+" questions";head.appendChild(t);
+  function btn(text,fn){var b=mk("button","tb");b.type="button";b.textContent=text;b.onclick=fn;head.appendChild(b);return b;}
+  btn("Home",function(){app.className="";quit();});
+  btn("Print",function(){window.print();});
+  var lab=mk("label","fq-muted"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!!G.cols;
+  cb.onchange=function(){G.cols=cb.checked;document.body.className=G.cols?"cols":"";save();};
+  lab.appendChild(cb);lab.appendChild(document.createTextNode(" 2 columns (print)"));head.appendChild(lab);
+  app.appendChild(head);
+  var last=null;
+  run.view.forEach(function(i,j){
+    var d=DATA[i];
+    if(G.shuf==="t"&&d.t!==last){last=d.t;var h=mk("h2","th");h.textContent=last;app.appendChild(h);}
+    var c=mk("section","fq-qc");
+    c.appendChild(mk("div","meta","Q"+(j+1)+" \u00b7 "+d.t));
+    c.appendChild(mk("div","q",d.q));
+    d.c.forEach(function(ch){
+      var b=mk("div","fq-btn"+(ch[0]===d.a?" ok":""));
+      b.appendChild(mk("strong",null,ch[0]+"."));b.appendChild(mk("span",null,ch[1]));c.appendChild(b);
+    });
+    c.appendChild(mk("div","fq-res","Answer: "+d.a));
+    if(d.s){var det=mk("details","fq-sol");det.open=true;det.appendChild(mk("summary",null,"Solution"));det.appendChild(mk("div",null,d.s));c.appendChild(det);}
+    app.appendChild(c);
+  });
+  save();typeset(app);
+}
+
+/* ---------- home (dashboard + setup) ---------- */
+function drawGraph(slot){
+  var rows=G.hist;
+  if(!rows.length){slot.appendChild(mk("div","fq-muted fq-center","No scores yet. Finish a set and it shows up here."));return;}
+  var rec=rows.slice(-GRAPH_N);
+  var stt=mk("div","fq-stats");
+  function st(label,val){var dd=mk("div","fq-stat");var b=mk("b");b.textContent=val;var sp=mk("span","fq-muted");sp.textContent=label;dd.appendChild(b);dd.appendChild(sp);stt.appendChild(dd);}
+  var sum=0,best=0;
+  rec.forEach(function(r){sum+=r.p;if(r.p>best)best=r.p;});
+  st("last",Math.round(rec[rec.length-1].p)+"%");
+  st("avg (last "+rec.length+")",Math.round(sum/rec.length)+"%");
+  st("best",Math.round(best)+"%");
+  st("win rate",pct(G.life.ok,G.life.a));
+  st("sets logged",String(rows.length));
+  slot.appendChild(stt);
+  var W=320,H=84,PL=26,PR=10,PT=8,PB=8,NS="http://www.w3.org/2000/svg";
+  var svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg.setAttribute("style","width:100%;max-width:380px;height:auto;display:block;margin:6px auto");
+  function x(i){return rec.length===1?(PL+W-PR)/2:PL+i*(W-PL-PR)/(rec.length-1);}
+  function y(vv){return PT+(100-vv)/100*(H-PT-PB);}
+  function add(tag,attrs,style){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(style)e.setAttribute("style",style);svg.appendChild(e);return e;}
+  var defs=add("defs",{});
+  var grad=document.createElementNS(NS,"linearGradient");
+  grad.setAttribute("id","fqGrad");grad.setAttribute("x1","0");grad.setAttribute("y1","0");grad.setAttribute("x2","0");grad.setAttribute("y2","1");
+  [["0",".35"],["1","0"]].forEach(function(p){var s=document.createElementNS(NS,"stop");s.setAttribute("offset",p[0]);s.setAttribute("style","stop-color:var(--acc);stop-opacity:"+p[1]);grad.appendChild(s);});
+  defs.appendChild(grad);
+  [0,50,100].forEach(function(vv){
+    add("line",{x1:PL,x2:W-PR,y1:y(vv),y2:y(vv)},"stroke:var(--bd);stroke-width:1");
+    var lb=add("text",{x:PL-4,y:y(vv)+3,"text-anchor":"end","font-size":8},"fill:var(--mut)");lb.textContent=String(vv);
+  });
+  add("line",{x1:PL,x2:W-PR,y1:y(PASS),y2:y(PASS)},"stroke:var(--orange);stroke-width:1;stroke-dasharray:3 3;opacity:.8");
+  var pl=add("text",{x:PL-4,y:y(PASS)+3,"text-anchor":"end","font-size":8},"fill:var(--orange)");pl.textContent=String(PASS);
+  var pts=rec.map(function(r,i){return x(i)+","+y(r.p);});
+  if(rec.length>1)add("polygon",{points:x(0)+","+y(0)+" "+pts.join(" ")+" "+x(rec.length-1)+","+y(0)},"fill:url(#fqGrad);stroke:none");
+  add("polyline",{points:pts.join(" "),fill:"none"},"stroke:var(--acc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round");
+  rec.forEach(function(r,i){
+    var lastD=i===rec.length-1,good=r.p>=PASS;
+    var c=add("circle",{cx:x(i),cy:y(r.p),r:lastD?4.5:3},"fill:"+(good?"var(--ok)":"var(--orange)")+";stroke:"+(lastD?"var(--bg)":"none")+";stroke-width:"+(lastD?1.5:0));
+    var tt=document.createElementNS(NS,"title");
+    tt.textContent=new Date(r.w).toLocaleString()+" \u00b7 "+(MODES[r.m]?MODES[r.m][0]:"")+" \u00b7 "+r.ok+"/"+r.n+" ("+Math.round(r.p)+"%)";
+    c.appendChild(tt);
+  });
+  slot.appendChild(svg);
+  slot.appendChild(mk("div","fq-muted fq-center","Dashed line = "+PASS+"% \u00b7 green = pass \u00b7 orange = below. Tap a dot for details."));
+}
+function home(){
+  stopAll();app.innerHTML="";app.className="";
+  var tot=DATA.length;
+  /* [CHANGE #16] the info line follows the ticked topics */
+  var infoEl=mk("div","fq-muted fq-center");app.appendChild(infoEl);
+  function updInfo(){
+    var sl=selIdx(),asked=0;
+    sl.forEach(function(x){if(G.used[x])asked++;});
+    infoEl.innerHTML="<b>"+sl.length+"</b> questions"+(sl.length<tot?" in the selected topics (bank: "+tot+")":" in the bank")+" \u00b7 Round "+G.cyc+": "+asked+" asked, "+(sl.length-asked)+" not asked yet";
+  }
+  updInfo();
+  if(run&&!run.finished){
+    var s=stats();
+    var nb=mk("div","fq-notice");
+    nb.appendChild(mk("div",null,"Unfinished set: "+MODES[run.mode][0]+(run.retry?" (missed)":"")+" \u00b7 "+s.a+" of "+s.n+" answered"));
+    var rr=mk("div","fq-row");
+    var rs=mk("button","tb");rs.type="button";rs.textContent="Resume";
+    rs.onclick=function(){run.t0=Date.now();show();window.scrollTo(0,0);};
+    var ds=mk("button","tb");ds.type="button";ds.textContent="Discard";
+    ds.onclick=function(){if(ds.textContent==="Discard"){ds.textContent="Really discard?";return;}run=null;save();home();};
+    rr.appendChild(rs);rr.appendChild(ds);nb.appendChild(rr);app.appendChild(nb);
+  }
+  app.appendChild(mk("div","fq-h",null)).textContent="Recent scores";
+  var slot=mk("div");app.appendChild(slot);drawGraph(slot);
+
+  var setup=mk("div","fq-setup");app.appendChild(setup);
+  function row(label){var r=mk("div","fq-row"),sp=mk("span","fq-rl");sp.textContent=label;r.appendChild(sp);setup.appendChild(r);return r;}
+  var mr=row("Mode"),grid=mk("div","fq-grid");mr.appendChild(grid);
+  var cards={};
+  var flashRow=null;
+  function sync(){
+    Object.keys(cards).forEach(function(k){cards[k].className="fq-card"+(G.mode===k?" on":"");});
+    if(flashRow)flashRow.style.display=G.mode==="flash"?"":"none";
+  }
+  Object.keys(MODES).forEach(function(k){
+    var b=mk("button","fq-card");b.type="button";
+    b.appendChild(mk("span","fq-ct",MODES[k][0]));b.appendChild(mk("span","fq-cd",MODES[k][1]));
+    b.onclick=function(){G.mode=k;sync();save();};
+    cards[k]=b;grid.appendChild(b);
+  });
+
+  /* [CHANGE #16] Topics picker: only ticked topics are used by "Start set" (shown when the bank has 2+ topics) */
+  var tsum=mk("summary","fq-muted"),tcb=Object.create(null);
+  var tdet=mk("details");tdet.appendChild(tsum);
+  var tbar=mk("div","fq-row"),tAll=mk("button","tb"),tNone=mk("button","tb");
+  tAll.type="button";tAll.textContent="All";tNone.type="button";tNone.textContent="None";
+  tbar.appendChild(tAll);tbar.appendChild(tNone);tdet.appendChild(tbar);
+  var tlist=mk("div","fq-tlist");tdet.appendChild(tlist);
+  TOPICS.forEach(function(t){
+    var lb=mk("label","fq-tl"),cb=document.createElement("input");cb.type="checkbox";cb.checked=!G.off[t];
+    cb.onchange=function(){if(cb.checked)delete G.off[t];else G.off[t]=1;onTopics();};
+    var sp=mk("span");sp.textContent=t+" ("+TCOUNT[t]+")";
+    lb.appendChild(cb);lb.appendChild(sp);tlist.appendChild(lb);tcb[t]=cb;
+  });
+  tAll.onclick=function(){TOPICS.forEach(function(t){delete G.off[t];tcb[t].checked=true;});onTopics();};
+  tNone.onclick=function(){TOPICS.forEach(function(t){G.off[t]=1;tcb[t].checked=false;});onTopics();};
+  if(TOPICS.length>1){
+    var tpr=row("Topics");
+    tdet.style.flex="1";tdet.style.minWidth="0";
+    tpr.appendChild(tdet);
+  }
+
+  var qr=row("Questions"),inp=document.createElement("input");
+  inp.type="number";inp.min="1";inp.value=String(Math.min(selIdx().length,G.size));
+  qr.appendChild(inp);
+  QUICK.forEach(function(q){
+    if(q>tot)return;
+    var b=mk("button","tb");b.type="button";b.textContent=String(q);b.onclick=function(){inp.value=String(Math.min(q,selIdx().length));};qr.appendChild(b);
+  });
+  var allb=mk("button","tb");allb.type="button";allb.onclick=function(){inp.value=String(selIdx().length);};qr.appendChild(allb);
+  function onTopics(){
+    var k=selIdx().length,nOn=TOPICS.filter(function(t){return !G.off[t];}).length;
+    tsum.textContent="Topics: "+nOn+" of "+TOPICS.length+" selected ("+k+" questions)";
+    allb.textContent="All "+k;
+    inp.max=String(Math.max(1,k));
+    if(k&&parseInt(inp.value,10)>k)inp.value=String(k);
+    updInfo();save();
+  }
+  onTopics();
+  var or=row("Order"),osel=document.createElement("select");
+  [["orig","Original order"],["q","Shuffle questions"],["t","Shuffle topics"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];osel.appendChild(op);});
+  osel.value=G.shuf;osel.onchange=function(){G.shuf=osel.value;save();};or.appendChild(osel);
+  flashRow=row("Guess sec");
+  var gI=document.createElement("input");gI.type="number";gI.min="3";gI.value=String(G.gs);flashRow.appendChild(gI);
+  flashRow.appendChild(mk("span","fq-muted","then reveal for"));
+  var rI=document.createElement("input");rI.type="number";rI.min="1";rI.value=String(G.rs);flashRow.appendChild(rI);
+  flashRow.appendChild(mk("span","fq-muted","sec"));
+  sync();
+  var adv=mk("details");adv.style.margin="6px 0";
+  adv.appendChild(mk("summary","fq-muted","More options (round, win rate)"));
+  var ar=mk("div","fq-row");adv.appendChild(ar);
+  var rb=mk("button","tb");rb.type="button";rb.textContent="Restart round";
+  rb.onclick=function(){if(confirm("Mark every question as not asked yet and start again from Round 1?")){G.used={};G.cyc=1;save();home();}};
+  var wb=mk("button","tb");wb.type="button";wb.textContent="Reset win rate and scores";
+  wb.onclick=function(){if(confirm("Clear the lifetime win rate, best combo and the score graph?")){G.life={a:0,ok:0,best:0};G.hist=[];save();home();}};
+  ar.appendChild(rb);ar.appendChild(wb);setup.appendChild(adv);
+  var msg=mk("div","fq-muted"),go=mk("button","tb on");
+  go.type="button";go.textContent="Start set";go.style.marginTop="6px";
+  go.onclick=function(){
+    var pool=selIdx().length;
+    if(!pool){msg.textContent="Select at least one topic.";return;}
+    var n=parseInt(inp.value,10);
+    if(!(n>=1)){msg.textContent="Type a number from 1 to "+pool+".";return;}
+    if(run&&!run.finished&&!confirm("You have an unfinished set. Start a new one and discard it?"))return;
+    G.size=Math.min(n,tot);G.gs=Math.max(3,parseInt(gI.value,10)||GSEC0);G.rs=Math.max(1,parseInt(rI.value,10)||RSEC0);
+    startRun(G.mode,Math.min(n,pool));
+  };
+  setup.appendChild(go);setup.appendChild(msg);
+  save();
+}
+
+window.addEventListener("load",function(){typeset(app);});
+show();
+</script></body></html>
